@@ -45,9 +45,10 @@ import org.apache.commons.lang3.tuple.Triple;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import static com.kolich.common.util.URLEncodingUtils.urlDecode;
 import static onyx.components.freemarker.FreeMarkerContentRenderer.SESSION_ATTR;
 import static onyx.util.PathUtils.splitNormalizedPathToElements;
 import static org.apache.commons.text.StringEscapeUtils.escapeHtml4;
@@ -92,7 +93,7 @@ public final class Search extends AbstractOnyxFreeMarkerController {
 
         // Note we HTML escape the URL decode the query for safe inclusion in an
         // HTML-template at render time.
-        final String escapedQuery = escapeHtml4(urlDecode(query));
+        final String escapedQuery = escapeHtml4(URLDecoder.decode(query, StandardCharsets.UTF_8));
 
         return OnyxFreeMarkerContent.newHtmlBuilder("templates/search.ftl")
                 .withAttr(SESSION_ATTR, session)

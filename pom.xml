@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.kolich</groupId>
         <artifactId>kolich-parent</artifactId>
-        <version>1.3.2</version>
+        <version>1.3.3</version>
     </parent>
 
     <groupId>onyx</groupId>
@@ -22,7 +22,6 @@
             below, and every other kolich-parent consumer is still on Jetty 11. Move these
             up to the parent once the rest have followed.
         -->
-        <curacao.version>8.1.0</curacao.version>
         <jetty.version>12.1.15</jetty.version>
 
         <!-- Libraries kolich-parent does not manage. -->
@@ -121,7 +120,6 @@
         <dependency>
             <groupId>curacao</groupId>
             <artifactId>curacao-jetty12-server</artifactId>
-            <version>${curacao.version}</version>
         </dependency>
         <dependency>
             <groupId>curacao</groupId>
