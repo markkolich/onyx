@@ -27,6 +27,7 @@
 package onyx.controllers;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.net.MediaType;
 import curacao.freemarker.entities.FreeMarkerContent;
 import onyx.components.storage.ResourceManager;
 import onyx.entities.authentication.Session;
@@ -37,6 +38,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -61,6 +63,24 @@ public final class IndexTest extends AbstractOnyxControllerTest {
 
         final String renderedHtml = fmcRenderer_.contentToString(responseEntity);
         assertTrue(StringUtils.isNotBlank(renderedHtml));
+    }
+
+    /**
+     * Crawlers must stay out of the API: every call to the download endpoint writes the file's
+     * last-accessed time to DynamoDB, and following its redirect reads the object from S3.
+     */
+    @Test
+    public void robotsDisallowsApiTest() throws Exception {
+        final Index controller = new Index(onyxConfig_, Mockito.mock(ResourceManager.class));
+
+        final FreeMarkerContent responseEntity = controller.robots();
+        assertEquals(MediaType.PLAIN_TEXT_UTF_8, responseEntity.getMediaType());
+
+        final List<String> lines = fmcRenderer_.contentToString(responseEntity).lines()
+                .map(String::strip)
+                .filter(StringUtils::isNotBlank)
+                .toList();
+        assertEquals(List.of("User-agent: *", "Disallow: /api/"), lines);
     }
 
 }
