@@ -4,7 +4,13 @@
 
 .mfp-iframe-scaler {
   width: 90vw;
+  /* `dvh`, not `vh`: on iOS Safari `vh` resolves against the viewport with the toolbars
+     collapsed, so 90vh is taller than what is actually on screen and the bottom of the
+     video player sits underneath Safari's chrome. The `vh` declaration is the fallback and
+     has to come first -- a browser without `dvh` drops that declaration, and since the
+     scaler's `padding-top` is zeroed below there would be nothing left giving it a height. */
   height: 90vh;
+  height: 90dvh;
   padding-top: 0;
   overflow: visible;
   margin: 0 auto;
