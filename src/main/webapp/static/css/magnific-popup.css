@@ -1,23 +1,45 @@
-.mfp-iframe-holder .mfp-content {
+/* The media lightbox builds a real <video>/<audio> rather than an <iframe> (see
+   previewer.js), so it carries its own mfp-media class via the mainClass option. Sizing
+   MFP's generic .mfp-inline-holder instead would catch any other inline popup. These rules
+   reproduce the box the iframe used to occupy: 90vw wide, 90dvh tall, black, centred. */
+.mfp-media .mfp-content {
+  width: 90vw;
   max-width: none;
+  /* The content box has to stay inline-block with vertical-align: middle -- that is how MFP
+     centres it, against the full-height .mfp-container:before. line-height: 0 drops the
+     descender gap the inline box would otherwise add beneath the player, which is what MFP
+     sets on its own iframe holder for the same reason. */
+  line-height: 0;
 }
 
-.mfp-iframe-scaler {
-  width: 90vw;
+.mfp-media-scaler {
+  width: 100%;
   /* `dvh`, not `vh`: on iOS Safari `vh` resolves against the viewport with the toolbars
      collapsed, so 90vh is taller than what is actually on screen and the bottom of the
-     video player sits underneath Safari's chrome. The `vh` declaration is the fallback and
-     has to come first -- a browser without `dvh` drops that declaration, and since the
-     scaler's `padding-top` is zeroed below there would be nothing left giving it a height. */
+     player sits underneath Safari's chrome. The `vh` declaration is the fallback and has to
+     come first, or a browser without `dvh` is left with nothing giving this a height. */
   height: 90vh;
   height: 90dvh;
-  padding-top: 0;
-  overflow: visible;
-  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Carried over from MFP's own `.mfp-iframe-scaler iframe` rule, which is what used to draw
+     the black letterbox behind the video and the shadow around it. */
+  background: #000;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
 }
 
-.mfp-iframe-scaler iframe {
-  position: static;
+.mfp-media-scaler video {
+  display: block;
   width: 100%;
   height: 100%;
+}
+
+/* An <audio> element has a fixed intrinsic height, so stretching it to fill the box would
+   only draw an absurdly tall control bar. Centre it instead, which is close to what the
+   browser's own audio viewer looked like inside the iframe. */
+.mfp-media-scaler audio {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
 }
