@@ -105,7 +105,7 @@ public abstract class AbstractS3Manager {
 
     /**
      * Fetches a complete list of all object versions for the given key, paginating
-     * as needed.
+     * as needed. Only versions of that exact key are returned.
      */
     protected final List<ObjectVersion> listAllObjectVersions(
             final String bucketName,
@@ -118,7 +118,7 @@ public abstract class AbstractS3Manager {
                 .build();
 
         ListObjectVersionsResponse response = s3_.listObjectVersions(request);
-        versionsBuilder.addAll(response.versions());
+        addVersionsOfExactKey(versionsBuilder, response, key);
 
         while (Boolean.TRUE.equals(response.isTruncated())) {
             request = ListObjectVersionsRequest.builder()
@@ -129,10 +129,29 @@ public abstract class AbstractS3Manager {
                     .build();
 
             response = s3_.listObjectVersions(request);
-            versionsBuilder.addAll(response.versions());
+            addVersionsOfExactKey(versionsBuilder, response, key);
         }
 
         return versionsBuilder.build();
+    }
+
+    /**
+     * Keeps only the versions whose key is exactly the given key.
+     *
+     * <p>S3 has no "list the versions of this one object" call: ListObjectVersions filters
+     * by prefix, and a key is a prefix of its own siblings. Listing with the prefix
+     * {@code foo/bar.txt} therefore also returns every version of {@code foo/bar.txt.bak}
+     * and {@code foo/bar.txt2}. The only caller of this is a permanent delete, so an
+     * unfiltered list would destroy every version of those neighbours too - irrecoverably,
+     * and without the caller ever naming them.
+     */
+    private static void addVersionsOfExactKey(
+            final ImmutableList.Builder<ObjectVersion> versionsBuilder,
+            final ListObjectVersionsResponse response,
+            final String key) {
+        response.versions().stream()
+                .filter(version -> key.equals(version.key()))
+                .forEach(versionsBuilder::add);
     }
 
     /**
