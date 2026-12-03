@@ -364,7 +364,7 @@ public final class Resource {
 
         public Builder setSize(
                 final long size) {
-            checkState(size_ >= 0L, "Resource size must be >= 0");
+            checkState(size >= 0L, "Resource size must be >= 0");
             size_ = size;
             return this;
         }
