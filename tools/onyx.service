@@ -1,0 +1,34 @@
+[Unit]
+Description=Onyx
+After=network.target
+# Its search index and download cache live on the USB disk (mounted nofail): start only once it is
+# mounted, or the sandbox below can't open it read-write.
+RequiresMountsFor=/mnt/usb/onyx
+
+[Service]
+# Runs as its own unprivileged user, onyx, not root. Everything under /opt/onyx stays owned by root
+# and is only read (onyx.conf is root:onyx, mode 0640), so even a compromised Onyx can't replace
+# its own JAR or JDK, or rewrite its config. It owns only its data, /mnt/usb/onyx (the Solr index
+# and the download cache, which /opt/onyx/solr and /opt/onyx/cache link to).
+User=onyx
+Group=onyx
+# Port 8080, on localhost, needs no privilege: no capabilities at all.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+# Everything is read-only to it but /mnt/usb/onyx and its own /tmp, where Jetty unpacks the web app.
+ProtectSystem=strict
+ReadWritePaths=/mnt/usb/onyx
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ExecStart=/opt/onyx/java/latest/bin/java -Xms1g -Xmx2g -Dconfig.file=/opt/onyx/onyx.conf -jar /opt/onyx/latest.jar --port 8080
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+Restart=on-failure
+RestartPreventExitStatus=255
+# The JVM exits with 143 (128 + SIGTERM) when systemd stops it: a clean stop, not a failure.
+SuccessExitStatus=143
+Type=simple
+
+[Install]
+WantedBy=multi-user.target
