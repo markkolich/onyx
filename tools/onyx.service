@@ -21,7 +21,7 @@ ReadWritePaths=/mnt/usb/onyx
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes
-ExecStart=/opt/onyx/java/latest/bin/java -Xms1g -Xmx2g -Dconfig.file=/opt/onyx/onyx.conf -jar /opt/onyx/latest.jar --port 8080
+ExecStart=/opt/onyx/java/latest/bin/java -Xmx512m -XX:+ExitOnOutOfMemoryError -Dconfig.file=/opt/onyx/onyx.conf -jar /opt/onyx/latest.jar --port 8080
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=process
 Restart=on-failure
