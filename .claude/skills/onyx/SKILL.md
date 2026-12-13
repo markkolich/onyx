@@ -108,10 +108,10 @@ sizer job has run.
 |---|---|---|---|---|
 | POST | `/file/{u}/{p}` | `recursive`, `overwrite` | `{size, description, visibility}` | `{presignedUploadUrl}` + `Location` header |
 | PUT | `/file/{u}/{p}` | — | `{description, visibility, favorite}` | `ResourceResponse` |
-| DELETE | `/file/{u}/{p}` | `permanent` | — | 204 |
+| DELETE | `/file/{u}/{p}` | `permanent` | — | 200 + `ResourceResponse` (the deleted file) |
 | POST | `/directory/{u}/{p}` | `recursive` | `{description, visibility}` | `ResourceResponse` |
 | PUT | `/directory/{u}[/{p}]` | — | `{description, visibility, favorite}` | `ResourceResponse` |
-| DELETE | `/directory/{u}/{p}` | `permanent` | — | 204 |
+| DELETE | `/directory/{u}/{p}` | `permanent` | — | 200 + `ResourceResponse` (the deleted directory) |
 
 **POST creates, PUT updates metadata.** This is the opposite of what the HTTP verbs
 might suggest for uploads: you `POST` to get an upload URL for a *new* file, and `PUT`
@@ -209,9 +209,12 @@ back to Frequent Access and restarts its 30/90-day countdown**, raising the stor
 for everything touched. Do not bulk-read an old archive to build an index. Filter on
 `lastAccessedAt` first and only read what is already warm.
 
-**3. `?permanent=true` is irreversible.** Without it, delete writes an S3 delete marker
-and is recoverable. With it, the object and its versions are gone. Always confirm with
-the user before sending `permanent=true`, and never infer it.
+**3. `?permanent=true` is irreversible.** A delete always removes the Onyx record at
+once; what happens to the S3 object depends on the bucket. In a versioned bucket
+(`s3.versioning-enabled = true`), a delete without the flag writes an S3 delete marker and
+the object is recoverable, and with it the object and all its versions are gone. In a
+bucket without versioning every delete is final, with or without the flag. Always confirm
+with the user before sending `permanent=true`, and never infer it.
 
 **4. Downloads can be enormous.** Individual files run to 11+ GB. Return the presigned
 URL or download to a file — never pipe response bodies into the conversation.

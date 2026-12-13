@@ -25,10 +25,10 @@ mvn clean package
 ## Architecture
 
 ### Key Technologies
-- **Java 25** with Jetty 11.0.26 web server
-- **Curacao 7.2.0** - lightweight web framework; `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
+- **Java 25** with Jetty 12.1.15 web server
+- **Curacao 8.1.0** - lightweight web framework; `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
 - **AWS SDK v2** - S3, DynamoDB, SNS
-- **Apache Solr 9.x** - embedded search
+- **Apache Solr 10.1.0** - embedded search
 - **FreeMarker** - HTML templating. Start every `FreeMarkerContent` from `onyx.components.freemarker.OnyxFreeMarkerContent` (not curacao's `new FreeMarkerContent.Builder(...)`): `newHtmlBuilder(...)` and `newXmlBuilder(...)` add `HtmlMinifier` + `HtmlCompressor`; `newBuilder(template, mediaType[, status])` adds no transformers (e.g. robots.txt). The current session goes in the `session` template attribute (`FreeMarkerContentRenderer.SESSION_ATTR`)
 - **Quartz** - scheduled jobs
 
