@@ -658,6 +658,21 @@
                     injecting the build number into the resulting properties file resource.
                 -->
                 <filtering>true</filtering>
+                <includes>
+                    <include>META-INF/build-version.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <!--
+                    Nothing else is filtered. The config's own substitutions, ${user.home} for one,
+                    look exactly like Maven's, and filtering would replace them at build time
+                    with values from the machine doing the build.
+                -->
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>META-INF/build-version.properties</exclude>
+                </excludes>
             </resource>
         </resources>
 
