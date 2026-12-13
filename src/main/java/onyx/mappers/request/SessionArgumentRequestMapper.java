@@ -70,14 +70,18 @@ public final class SessionArgumentRequestMapper
             @Nonnull final CuracaoContext context) throws Exception {
         final HttpRequest request = context.getRequest();
 
-        // 1. If there's an API key on the request, validate it first.
+        // 1. If there's an API key on the request, validate it first. Only a header in the
+        // Onyx scheme carries one: a credential sent in any other scheme was not meant as an
+        // API key, and must not be handed on to be verified, and logged, as if it were.
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        final String apiKey = Strings.CS.removeStart(authHeader, API_KEY_AUTH_HEADER_PREFIX);
-        if (StringUtils.isNotBlank(apiKey)) {
-            final Session session = apiKeyManager_.getSessionForApiKey(apiKey);
-            if (session != null) {
-                context.setProperty(SESSION_COOKIE_NAME, session);
-                return session;
+        if (Strings.CS.startsWith(authHeader, API_KEY_AUTH_HEADER_PREFIX)) {
+            final String apiKey = authHeader.substring(API_KEY_AUTH_HEADER_PREFIX.length());
+            if (StringUtils.isNotBlank(apiKey)) {
+                final Session session = apiKeyManager_.getSessionForApiKey(apiKey);
+                if (session != null) {
+                    context.setProperty(SESSION_COOKIE_NAME, session);
+                    return session;
+                }
             }
         }
 
