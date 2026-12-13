@@ -26,9 +26,11 @@
 
 package onyx.components.security;
 
+import com.google.common.base.CharMatcher;
 import com.kolich.security.sign.StringSigner;
 import curacao.annotations.Component;
 import curacao.annotations.Injectable;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,6 +52,20 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public final class OnyxStringSigner {
 
     private static final Logger LOG = LoggerFactory.getLogger(OnyxStringSigner.class);
+
+    /**
+     * How much of a string that failed verification is logged, ellipsis included.
+     */
+    private static final int MAX_LOGGED_SIGNED_LENGTH = 30;
+
+    /**
+     * Everything that is replaced in a string that failed verification before it is logged.
+     * A signed string is Base64, so a real one loses nothing; a line break or a terminal
+     * escape sequence sent in its place can then neither forge nor disguise a log line.
+     */
+    private static final CharMatcher NOT_PRINTABLE_ASCII = CharMatcher.inRange(' ', '~').negate();
+
+    private static final char REPLACEMENT = '?';
 
     private final StringSigner signer_;
 
@@ -83,14 +99,31 @@ public final class OnyxStringSigner {
         try {
             final String verified = signer_.verifyAndGet(signed);
             if (verified == null) {
-                LOG.warn("Signed string signature validation failed: {}", signed);
+                LOG.warn("Signed string signature validation failed: {}",
+                        abbreviateForLog(signed));
             }
 
             return verified;
         } catch (final Exception e) {
-            LOG.warn("Failed to verify & get signed string: {}", signed, e);
+            LOG.warn("Failed to verify & get signed string: {}",
+                    abbreviateForLog(signed), e);
             return null;
         }
+    }
+
+    /**
+     * The start of a signed string, for a log message about its failing verification, with
+     * anything that is not printable ASCII replaced.
+     */
+    @Nullable
+    public static String abbreviateForLog(
+            @Nullable final String signed) {
+        if (signed == null) {
+            return null;
+        }
+
+        final String abbreviated = StringUtils.abbreviate(signed, MAX_LOGGED_SIGNED_LENGTH);
+        return NOT_PRINTABLE_ASCII.replaceFrom(abbreviated, REPLACEMENT);
     }
 
 }

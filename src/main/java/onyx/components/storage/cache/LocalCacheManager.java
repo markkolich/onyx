@@ -217,8 +217,8 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
                         cachedResource, humanReadableByteCountBin(handler.getBytesWritten()));
             }
         } catch (final Exception e) {
-            LOG.error("Failed to download resource to cache from pre-signed "
-                    + "download URL: {}", downloadUrl, e);
+            // The pre-signed URL is a working credential for the object, so it is not logged.
+            LOG.error("Failed to download resource to cache: {}", resource.getPath(), e);
         }
     }
 

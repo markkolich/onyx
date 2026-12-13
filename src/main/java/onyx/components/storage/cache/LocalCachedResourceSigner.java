@@ -39,6 +39,7 @@ import javax.annotation.Nullable;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static onyx.components.security.OnyxStringSigner.abbreviateForLog;
 
 @Component
 public final class LocalCachedResourceSigner implements CachedResourceSigner {
@@ -81,7 +82,8 @@ public final class LocalCachedResourceSigner implements CachedResourceSigner {
         try {
             final String tokenString = stringSigner_.verifyAndGet(signedToken);
             if (tokenString == null) {
-                LOG.warn("Failed to verify cached resource from signed token: {}", signedToken);
+                LOG.warn("Failed to verify cached resource from signed token: {}",
+                        abbreviateForLog(signedToken));
                 return null;
             }
 
@@ -96,7 +98,8 @@ public final class LocalCachedResourceSigner implements CachedResourceSigner {
 
             return cachedResource;
         } catch (final Exception e) {
-            LOG.warn("Failed to get cached resource from signed token: {}", signedToken, e);
+            LOG.warn("Failed to get cached resource from signed token: {}",
+                    abbreviateForLog(signedToken), e);
             return null;
         }
     }

@@ -43,6 +43,7 @@ import javax.annotation.Nullable;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static onyx.components.security.OnyxStringSigner.abbreviateForLog;
 
 @Component
 public final class OnyxTwoFactorAuthTokenManager implements TwoFactorAuthTokenManager {
@@ -106,7 +107,8 @@ public final class OnyxTwoFactorAuthTokenManager implements TwoFactorAuthTokenMa
         try {
             final String tokenString = stringSigner_.verifyAndGet(signedToken);
             if (tokenString == null) {
-                LOG.warn("Failed to verify 2FA token from signed token string: {}", signedToken);
+                LOG.warn("Failed to verify 2FA token from signed token string: {}",
+                        abbreviateForLog(signedToken));
                 return null;
             }
 
@@ -121,7 +123,8 @@ public final class OnyxTwoFactorAuthTokenManager implements TwoFactorAuthTokenMa
 
             return token;
         } catch (final Exception e) {
-            LOG.warn("Failed to get 2FA token from signed token string: {}", signedToken, e);
+            LOG.warn("Failed to get 2FA token from signed token string: {}",
+                    abbreviateForLog(signedToken), e);
             return null;
         }
     }
@@ -137,7 +140,7 @@ public final class OnyxTwoFactorAuthTokenManager implements TwoFactorAuthTokenMa
                     stringSigner_.verifyAndGet(signedTrustedDeviceToken);
             if (trustedDeviceString == null) {
                 LOG.warn("Failed to verify trusted device token from signed string: {}",
-                        signedTrustedDeviceToken);
+                        abbreviateForLog(signedTrustedDeviceToken));
                 return null;
             }
 
@@ -154,7 +157,7 @@ public final class OnyxTwoFactorAuthTokenManager implements TwoFactorAuthTokenMa
             return trustedDeviceToken;
         } catch (final Exception e) {
             LOG.warn("Failed to get trusted device token from signed string: {}",
-                    signedTrustedDeviceToken, e);
+                    abbreviateForLog(signedTrustedDeviceToken), e);
             return null;
         }
     }

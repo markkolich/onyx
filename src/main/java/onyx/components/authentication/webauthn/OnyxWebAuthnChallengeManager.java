@@ -40,6 +40,7 @@ import javax.annotation.Nullable;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static onyx.components.security.OnyxStringSigner.abbreviateForLog;
 
 @Component
 public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeManager {
@@ -83,7 +84,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             final String requestString = stringSigner_.verifyAndGet(signedRequest);
             if (requestString == null) {
                 LOG.warn("Failed to verify WebAuthn registration request from signed string: {}",
-                        signedRequest);
+                        abbreviateForLog(signedRequest));
                 return null;
             }
 
@@ -99,7 +100,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             return request;
         } catch (final Exception e) {
             LOG.warn("Failed to extract WebAuthn registration request from signed string: {}",
-                    signedRequest, e);
+                    abbreviateForLog(signedRequest), e);
             return null;
         }
     }
@@ -129,7 +130,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             final String requestString = stringSigner_.verifyAndGet(signedRequest);
             if (requestString == null) {
                 LOG.warn("Failed to verify WebAuthn authentication request from signed string: {}",
-                        signedRequest);
+                        abbreviateForLog(signedRequest));
                 return null;
             }
 
@@ -145,7 +146,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             return request;
         } catch (final Exception e) {
             LOG.warn("Failed to extract WebAuthn authentication request from signed string: {}",
-                    signedRequest, e);
+                    abbreviateForLog(signedRequest), e);
             return null;
         }
     }

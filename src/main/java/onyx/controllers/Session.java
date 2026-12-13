@@ -64,6 +64,7 @@ import javax.annotation.Nullable;
 import static curacao.annotations.Route.Method.POST;
 import static onyx.components.authentication.CookieManager.RETURN_TO_COOKIE_NAME;
 import static onyx.components.authentication.CookieManager.TRUSTED_DEVICE_COOKIE_NAME;
+import static onyx.components.security.OnyxStringSigner.abbreviateForLog;
 import static org.apache.commons.codec.binary.StringUtils.getBytesUtf8;
 
 @Controller
@@ -153,7 +154,7 @@ public final class Session extends AbstractOnyxFreeMarkerController {
                     twoFactorAuthTokenManager_.extractTrustedDeviceToken(trustedDeviceCookie);
             if (trustedDeviceToken == null) {
                 LOG.warn("Failed to validate trusted device token from cookie: {}",
-                        trustedDeviceCookie);
+                        abbreviateForLog(trustedDeviceCookie));
             } else if (user.getUsername().equals(trustedDeviceToken.getUsername())) {
                 // Validate that the username on the 2FA trusted device token matches
                 // that of the user attempting to authenticate.
@@ -190,7 +191,8 @@ public final class Session extends AbstractOnyxFreeMarkerController {
         // Extract the signed 2FA token on the request.
         final TwoFactorAuthToken token = twoFactorAuthTokenManager_.extractSignedToken(signedToken);
         if (token == null) {
-            LOG.warn("Failed to extract valid 2FA token from request: {}", signedToken);
+            LOG.warn("Failed to extract valid 2FA token from request: {}",
+                    abbreviateForLog(signedToken));
             logout(response, context);
             return;
         }

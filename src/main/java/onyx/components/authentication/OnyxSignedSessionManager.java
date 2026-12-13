@@ -46,6 +46,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static onyx.components.authentication.CookieManager.RETURN_TO_COOKIE_NAME;
 import static onyx.components.authentication.CookieManager.SESSION_COOKIE_NAME;
 import static onyx.components.authentication.CookieManager.TRUSTED_DEVICE_COOKIE_NAME;
+import static onyx.components.security.OnyxStringSigner.abbreviateForLog;
 
 @Component
 public final class OnyxSignedSessionManager implements SessionManager {
@@ -97,7 +98,8 @@ public final class OnyxSignedSessionManager implements SessionManager {
         try {
             final String sessionString = stringSigner_.verifyAndGet(signedSession);
             if (sessionString == null) {
-                LOG.warn("Failed to verify session from signed session string: {}", signedSession);
+                LOG.warn("Failed to verify session from signed session string: {}",
+                        abbreviateForLog(signedSession));
                 return null;
             }
 
@@ -111,7 +113,8 @@ public final class OnyxSignedSessionManager implements SessionManager {
 
             return session;
         } catch (final Exception e) {
-            LOG.warn("Failed to get session from signed session string: {}", signedSession, e);
+            LOG.warn("Failed to get session from signed session string: {}",
+                    abbreviateForLog(signedSession), e);
             return null;
         }
     }
