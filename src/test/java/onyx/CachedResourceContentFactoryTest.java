@@ -43,6 +43,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.annotation.Nullable;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -125,6 +126,7 @@ public final class CachedResourceContentFactoryTest {
             });
         }
 
+        @Nullable
         private HttpContent cachedContent(
                 final String pathInContext) {
             if (pathInContext == null || !pathInContext.startsWith(CACHE_URI_PREFIX)) {

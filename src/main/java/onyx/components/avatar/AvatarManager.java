@@ -26,6 +26,7 @@
 
 package onyx.components.avatar;
 
+import javax.annotation.Nullable;
 import java.net.URL;
 
 public interface AvatarManager {
@@ -34,7 +35,8 @@ public interface AvatarManager {
      * Returns a presigned GET URL for the user's avatar, or null if no avatar
      * exists in S3 for the given username.
      */
+    @Nullable
     URL getPresignedAvatarUrlForUsername(
-            String username);
+            final String username);
 
 }

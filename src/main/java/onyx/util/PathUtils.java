@@ -97,6 +97,7 @@ public final class PathUtils {
             if (i > 0) {
                 parentPathBuilder.append("/");
             }
+
             parentPathBuilder.append(elements.get(i));
         }
 

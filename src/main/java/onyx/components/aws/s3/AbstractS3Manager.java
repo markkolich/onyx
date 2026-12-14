@@ -136,25 +136,6 @@ public abstract class AbstractS3Manager {
     }
 
     /**
-     * Keeps only the versions whose key is exactly the given key.
-     *
-     * <p>S3 has no "list the versions of this one object" call: ListObjectVersions filters
-     * by prefix, and a key is a prefix of its own siblings. Listing with the prefix
-     * {@code foo/bar.txt} therefore also returns every version of {@code foo/bar.txt.bak}
-     * and {@code foo/bar.txt2}. The only caller of this is a permanent delete, so an
-     * unfiltered list would destroy every version of those neighbours too - irrecoverably,
-     * and without the caller ever naming them.
-     */
-    private static void addVersionsOfExactKey(
-            final ImmutableList.Builder<ObjectVersion> versionsBuilder,
-            final ListObjectVersionsResponse response,
-            final String key) {
-        response.versions().stream()
-                .filter(version -> key.equals(version.key()))
-                .forEach(versionsBuilder::add);
-    }
-
-    /**
      * Presigns a GET URL for the given key, with an inline {@code Content-Disposition}
      * carrying the given display name and a {@code Content-Type} resolved from the key's
      * file extension (falling back to {@link #DEFAULT_CONTENT_TYPE}) - so a browser
@@ -220,6 +201,25 @@ public abstract class AbstractS3Manager {
                 .build();
 
         return presigner_.presignPutObject(presignRequest).url();
+    }
+
+    /**
+     * Keeps only the versions whose key is exactly the given key.
+     *
+     * <p>S3 has no "list the versions of this one object" call: ListObjectVersions filters
+     * by prefix, and a key is a prefix of its own siblings. Listing with the prefix
+     * {@code foo/bar.txt} therefore also returns every version of {@code foo/bar.txt.bak}
+     * and {@code foo/bar.txt2}. The only caller of this is a permanent delete, so an
+     * unfiltered list would destroy every version of those neighbours too - irrecoverably,
+     * and without the caller ever naming them.
+     */
+    private static void addVersionsOfExactKey(
+            final ImmutableList.Builder<ObjectVersion> versionsBuilder,
+            final ListObjectVersionsResponse response,
+            final String key) {
+        response.versions().stream()
+                .filter(version -> key.equals(version.key()))
+                .forEach(versionsBuilder::add);
     }
 
 }

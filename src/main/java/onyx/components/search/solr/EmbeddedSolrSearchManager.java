@@ -89,6 +89,7 @@ public final class EmbeddedSolrSearchManager implements SearchManager {
     public void addResourcesToIndex(
             final Collection<Resource> resources) {
         checkNotNull(resources, "Resources to add to index cannot be null.");
+
         if (Iterables.isEmpty(resources)) {
             return;
         }
@@ -121,6 +122,7 @@ public final class EmbeddedSolrSearchManager implements SearchManager {
     public void deleteResourcesFromIndex(
             final Collection<Resource> resources) {
         checkNotNull(resources, "Resources to delete from index cannot be null.");
+
         if (Iterables.isEmpty(resources)) {
             return;
         }
@@ -241,10 +243,6 @@ public final class EmbeddedSolrSearchManager implements SearchManager {
      * - buildFieldQuery("foo", "nameLower") → "nameLower:*foo*"
      * - buildFieldQuery("foo 2026", "nameLower") → "(nameLower:*foo* AND nameLower:*2026*)"
      * - buildFieldQuery("\"foo-2026\"", "nameLower") → "nameLower:\"foo\-2026\""
-     *
-     * @param query the raw search query
-     * @param fieldName the Solr field name to search in
-     * @return the formatted Solr query string for the specified field
      */
     private static String buildFieldQuery(
             final String query,
@@ -282,10 +280,12 @@ public final class EmbeddedSolrSearchManager implements SearchManager {
                     if (i > 0) {
                         sb.append(" AND ");
                     }
+
                     // Escape each token to prevent injection
                     final String escaped = ClientUtils.escapeQueryChars(tokens.get(i));
                     sb.append(fieldName).append(":*").append(escaped.toLowerCase()).append("*");
                 }
+
                 sb.append(")");
                 return sb.toString();
             }

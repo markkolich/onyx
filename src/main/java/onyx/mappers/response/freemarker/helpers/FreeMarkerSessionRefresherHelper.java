@@ -40,8 +40,8 @@ import javax.annotation.Nonnull;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static onyx.components.freemarker.FreeMarkerContentRenderer.SESSION_ATTR;
 import static onyx.components.authentication.CookieManager.SESSION_COOKIE_NAME;
+import static onyx.components.freemarker.FreeMarkerContentRenderer.SESSION_ATTR;
 
 @Component
 public final class FreeMarkerSessionRefresherHelper {

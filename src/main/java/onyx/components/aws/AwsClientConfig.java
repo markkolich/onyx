@@ -26,9 +26,9 @@
 
 package onyx.components.aws;
 
+import com.kolich.buildversion.BuildVersion;
 import curacao.annotations.Component;
 import curacao.annotations.Injectable;
-import com.kolich.buildversion.BuildVersion;
 import onyx.components.config.OnyxConfig;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
 import software.amazon.awssdk.core.client.config.SdkAdvancedClientOption;

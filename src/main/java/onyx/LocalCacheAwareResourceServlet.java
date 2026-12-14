@@ -98,7 +98,11 @@ public final class LocalCacheAwareResourceServlet extends ResourceServlet {
      * that while initializing would refuse to serve the webapp's static files at all whenever the
      * application had not booted. Only cache requests depend on Curacao this way.
      */
-    private final AtomicBoolean cacheAliasesAllowed_ = new AtomicBoolean(false);
+    private final AtomicBoolean cacheAliasesAllowed_;
+
+    public LocalCacheAwareResourceServlet() {
+        cacheAliasesAllowed_ = new AtomicBoolean(false);
+    }
 
     @Override
     public void init() throws ServletException {

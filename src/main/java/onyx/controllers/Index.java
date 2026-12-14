@@ -31,9 +31,9 @@ import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.freemarker.entities.FreeMarkerContent;
 import onyx.components.config.OnyxConfig;
+import onyx.components.freemarker.OnyxFreeMarkerContent;
 import onyx.components.storage.ResourceManager;
 import onyx.entities.authentication.Session;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
 import onyx.entities.storage.aws.dynamodb.Resource;
 
 import java.util.List;

@@ -99,6 +99,7 @@ public final class ListFavorites {
             if (idx > 0) {
                 expression.append(" OR ");
             }
+
             final String namePlaceholder = "#type" + idx;
             final String valuePlaceholder = ":type" + idx;
             expression.append(namePlaceholder).append(" = ").append(valuePlaceholder);

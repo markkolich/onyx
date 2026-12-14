@@ -27,8 +27,8 @@
 package onyx.components.storage.reaper;
 
 import onyx.components.aws.s3.OnyxS3Client;
-import onyx.components.storage.AssetManager;
 import onyx.components.config.aws.AwsConfig;
+import onyx.components.storage.AssetManager;
 import onyx.components.storage.ResourceManager;
 import onyx.entities.storage.aws.dynamodb.Resource;
 import org.apache.commons.lang3.time.DurationFormatUtils;

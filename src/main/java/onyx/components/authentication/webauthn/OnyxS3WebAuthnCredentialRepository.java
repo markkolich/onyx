@@ -36,10 +36,10 @@ import com.yubico.webauthn.data.PublicKeyCredentialDescriptor;
 import com.yubico.webauthn.data.PublicKeyCredentialType;
 import curacao.annotations.Component;
 import curacao.annotations.Injectable;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
-import onyx.components.storage.AssetManager;
 import onyx.components.aws.s3.OnyxS3Client;
 import onyx.components.config.aws.AwsConfig;
+import onyx.components.jackson.OnyxJacksonObjectMapper;
+import onyx.components.storage.AssetManager;
 import onyx.entities.authentication.webauthn.WebAuthnCredential;
 import onyx.entities.authentication.webauthn.WebAuthnUserCredential;
 import onyx.entities.authentication.webauthn.WebAuthnUserHandle;
@@ -105,6 +105,7 @@ public final class OnyxS3WebAuthnCredentialRepository implements WebAuthnCredent
         if (existingCredential != null) {
             credentialsBuilder.addAll(existingCredential.getCredentials());
         }
+
         credentialsBuilder.add(newCredential);
 
         final WebAuthnUserCredential updatedCredential = new WebAuthnUserCredential.Builder()
@@ -176,6 +177,7 @@ public final class OnyxS3WebAuthnCredentialRepository implements WebAuthnCredent
                                 .setSignatureCount(signatureCount)
                                 .build();
                     }
+
                     return e;
                 })
                 .collect(ImmutableList.toImmutableList());

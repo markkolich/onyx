@@ -59,7 +59,7 @@ public final class OnyxFilterConfig implements FilterConfig {
                 continue;
             }
 
-            // cast intentional, and safe
+            // Cast intentional, and safe.
             excludesListBuilder.add((String) exclude.unwrapped());
         }
 
@@ -77,7 +77,7 @@ public final class OnyxFilterConfig implements FilterConfig {
                 continue;
             }
 
-            // cast intentional, and safe
+            // Cast intentional, and safe.
             uploadFilterListBuilder.add((String) filtered.unwrapped());
         }
 

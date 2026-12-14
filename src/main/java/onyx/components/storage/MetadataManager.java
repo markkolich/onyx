@@ -58,8 +58,8 @@ public interface MetadataManager {
      * on key naming order to signal recency.
      */
     List<ResourceMetadata> listMetadataForResource(
-            Resource resource,
-            @Nullable String type);
+            final Resource resource,
+            @Nullable final String type);
 
     /**
      * Returns a presigned URL for the metadata blob at the given exact key (as returned by
@@ -69,8 +69,8 @@ public interface MetadataManager {
      */
     @Nullable
     URL getMetadataDownloadUrlForResource(
-            Resource resource,
-            String key);
+            final Resource resource,
+            final String key);
 
     /**
      * Returns a presigned URL that can be used to upload a metadata blob for the given
@@ -79,8 +79,8 @@ public interface MetadataManager {
      * knows the exact name of what it's about to write.
      */
     URL getMetadataUploadUrlForResource(
-            Resource resource,
-            String key);
+            final Resource resource,
+            final String key);
 
     /**
      * Deletes the metadata blob at the given exact key (as returned by
@@ -91,15 +91,15 @@ public interface MetadataManager {
      * that key.
      */
     void deleteMetadataForResource(
-            Resource resource,
-            String key);
+            final Resource resource,
+            final String key);
 
     /**
      * Async variant of {@link #deleteMetadataForResource(Resource, String)}.
      */
     void deleteMetadataForResourceAsync(
-            Resource resource,
-            String key);
+            final Resource resource,
+            final String key);
 
     /**
      * Permanently deletes every metadata object under the given resource's metadata root,
@@ -110,12 +110,12 @@ public interface MetadataManager {
      * caller is clearing out one kind on purpose. No-op if nothing exists under the root.
      */
     void deleteAllMetadataForResource(
-            Resource resource);
+            final Resource resource);
 
     /**
      * Async variant of {@link #deleteAllMetadataForResource(Resource)}.
      */
     void deleteAllMetadataForResourceAsync(
-            Resource resource);
+            final Resource resource);
 
 }

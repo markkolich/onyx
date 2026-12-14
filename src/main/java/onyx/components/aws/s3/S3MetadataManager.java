@@ -35,8 +35,8 @@ import onyx.components.storage.async.AsyncMetadataThreadPool;
 import onyx.entities.storage.aws.dynamodb.Resource;
 import onyx.entities.storage.metadata.ResourceMetadata;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import software.amazon.awssdk.services.s3.model.*;
 
 import javax.annotation.Nullable;
@@ -70,8 +70,8 @@ public final class S3MetadataManager extends AbstractS3Manager implements Metada
 
         final String bucketName = awsConfig_.getAwsS3BucketName();
         final String resourceMetadataRoot = buildResourceMetadataRoot(resource);
-        final String prefix = StringUtils.isBlank(type) ?
-                resourceMetadataRoot : buildMetadataPrefix(resourceMetadataRoot, type);
+        final String prefix = StringUtils.isBlank(type)
+                ? resourceMetadataRoot : buildMetadataPrefix(resourceMetadataRoot, type);
 
         final ImmutableList.Builder<ResourceMetadata> resultBuilder = ImmutableList.builder();
 

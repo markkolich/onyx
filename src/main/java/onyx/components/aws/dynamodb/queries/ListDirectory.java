@@ -100,6 +100,7 @@ public final class ListDirectory {
             if (idx > 0) {
                 expression.append(" OR ");
             }
+
             final String namePlaceholder = "#vis" + idx;
             final String valuePlaceholder = ":vis" + idx;
             expression.append(namePlaceholder).append(" = ").append(valuePlaceholder);

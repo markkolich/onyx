@@ -43,23 +43,22 @@ import onyx.components.authentication.twofactor.TwoFactorAuthTokenManager;
 import onyx.components.config.OnyxConfig;
 import onyx.components.config.authentication.SessionConfig;
 import onyx.components.config.authentication.twofactor.TwoFactorAuthConfig;
+import onyx.components.freemarker.OnyxFreeMarkerContent;
 import onyx.components.storage.ResourceManager;
 import onyx.entities.authentication.User;
 import onyx.entities.authentication.twofactor.TrustedDeviceToken;
 import onyx.entities.authentication.twofactor.TwoFactorAuthToken;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.annotation.Nullable;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-
-import javax.annotation.Nullable;
 
 import static curacao.annotations.Route.Method.POST;
 import static onyx.components.authentication.CookieManager.RETURN_TO_COOKIE_NAME;
@@ -116,6 +115,7 @@ public final class Session extends AbstractOnyxFreeMarkerController {
                 .build();
     }
 
+    @Nullable
     @Route(value = "^/login$",
             methods = POST)
     public FreeMarkerContent doLogin(

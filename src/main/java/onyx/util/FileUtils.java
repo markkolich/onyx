@@ -81,6 +81,7 @@ public final class FileUtils {
             value >>= 10;
             ci.next();
         }
+
         value *= Long.signum(bytes);
 
         // Nicety to drop any precision when the trailing decimal place is just a zero.

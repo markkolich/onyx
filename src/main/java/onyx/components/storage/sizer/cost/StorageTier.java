@@ -74,6 +74,7 @@ public final class StorageTier {
         public Builder setDaysSinceLastAccess(
                 final int daysSinceLastAccess) {
             checkState(daysSinceLastAccess >= 0, "Days since last access must be >= 0.");
+
             daysSinceLastAccess_ = daysSinceLastAccess;
             return this;
         }

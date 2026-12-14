@@ -141,6 +141,7 @@ public final class SizerJob implements Job {
                             + " in progress (window closes {}): {}",
                             uploadDeadline, resource.getPath());
                 }
+
                 return TreeNode.of();
             }
 

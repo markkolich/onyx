@@ -64,6 +64,7 @@ public final class SessionArgumentRequestMapper
         sessionManager_ = sessionManager;
     }
 
+    @Nullable
     @Override
     public Session resolve(
             @Nullable final Annotation annotation,

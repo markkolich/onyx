@@ -33,8 +33,8 @@ import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import curacao.core.servlet.AsyncContext;
 import curacao.core.servlet.HttpResponse;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.config.OnyxConfig;
+import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.shortlink.ShortLinkManager;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.api.AbstractOnyxApiController;
@@ -48,8 +48,8 @@ import java.net.URL;
 
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.POST;
-import static onyx.util.UserUtils.userIsNotOwner;
 import static onyx.util.PathUtils.normalizePath;
+import static onyx.util.UserUtils.userIsNotOwner;
 
 @Controller
 public final class ShortLink extends AbstractOnyxApiController {

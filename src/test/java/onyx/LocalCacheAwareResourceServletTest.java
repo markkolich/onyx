@@ -100,7 +100,6 @@ public final class LocalCacheAwareResourceServletTest {
 
         SERVER.start();
         CLIENT = HttpClient.newHttpClient();
-
     }
 
     @AfterAll

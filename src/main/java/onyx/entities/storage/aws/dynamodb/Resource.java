@@ -33,6 +33,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.*;
 
+import javax.annotation.Nullable;
 import java.math.BigDecimal;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -193,6 +194,7 @@ public final class Resource {
      * {@code favorite-index} sparse (proportional to favorite count, not total
      * resource count).
      */
+    @Nullable
     @DynamoDbSecondaryPartitionKey(indexNames = FAVORITE_INDEX_NAME)
     @DynamoDbAttribute("favoriteOwner")
     public String getFavoriteOwner() {
@@ -324,6 +326,7 @@ public final class Resource {
      * don't understand or handle {@link Instant}. Modern callers should use
      * {@link #getLastAccessedAt()} instead.
      */
+    @Nullable
     @Deprecated
     @DynamoDbIgnore
     public Date getLastAccessedDate() {
@@ -365,6 +368,7 @@ public final class Resource {
         public Builder setSize(
                 final long size) {
             checkState(size >= 0L, "Resource size must be >= 0");
+
             size_ = size;
             return this;
         }

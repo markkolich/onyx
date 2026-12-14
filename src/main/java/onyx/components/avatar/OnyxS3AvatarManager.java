@@ -34,12 +34,13 @@ import onyx.components.storage.AssetManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 
+import javax.annotation.Nullable;
 import java.net.URL;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
@@ -65,6 +66,7 @@ public final class OnyxS3AvatarManager implements AvatarManager {
         presigner_ = onyxS3Client.getS3Presigner();
     }
 
+    @Nullable
     @Override
     public URL getPresignedAvatarUrlForUsername(
             final String username) {

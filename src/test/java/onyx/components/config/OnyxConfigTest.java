@@ -38,7 +38,7 @@ public final class OnyxConfigTest extends AbstractOnyxTest {
     }
 
     @Test
-    public void testGetViewSafeContentPathRootContext() {
+    public void getViewSafeContentPathRootContextTest() {
         final OnyxConfig mockOnyxConfig = Mockito.mock(OnyxConfig.class);
         Mockito.when(mockOnyxConfig.getContextPath()).thenReturn("/");
         Mockito.when(mockOnyxConfig.getViewSafeContentPath()).thenCallRealMethod();
@@ -48,7 +48,7 @@ public final class OnyxConfigTest extends AbstractOnyxTest {
     }
 
     @Test
-    public void testGetViewSafeContentPathOtherContext() {
+    public void getViewSafeContentPathOtherContextTest() {
         final OnyxConfig mockOnyxConfig = Mockito.mock(OnyxConfig.class);
         Mockito.when(mockOnyxConfig.getContextPath()).thenReturn("/foobar");
         Mockito.when(mockOnyxConfig.getViewSafeContentPath()).thenCallRealMethod();
@@ -58,7 +58,7 @@ public final class OnyxConfigTest extends AbstractOnyxTest {
     }
 
     @Test
-    public void testGetViewSafeFullUriRootContext() {
+    public void getViewSafeFullUriRootContextTest() {
         final OnyxConfig mockOnyxConfig = Mockito.mock(OnyxConfig.class);
         Mockito.when(mockOnyxConfig.getFullUri()).thenReturn("http://localhost/");
         Mockito.when(mockOnyxConfig.getViewSafeFullUri()).thenCallRealMethod();
@@ -68,7 +68,7 @@ public final class OnyxConfigTest extends AbstractOnyxTest {
     }
 
     @Test
-    public void testGetViewSafeFullUriOtherContext() {
+    public void getViewSafeFullUriOtherContextTest() {
         final OnyxConfig mockOnyxConfig = Mockito.mock(OnyxConfig.class);
         Mockito.when(mockOnyxConfig.getFullUri()).thenReturn("http://localhost/foobar/");
         Mockito.when(mockOnyxConfig.getViewSafeFullUri()).thenCallRealMethod();

@@ -34,6 +34,7 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -49,6 +50,7 @@ public final class GetResource {
         path_ = checkNotNull(path, "Resource path cannot be null.");
     }
 
+    @Nullable
     public Resource run(
             final DynamoDbTable<Resource> resourceTable) {
         final QueryConditional queryConditional = QueryConditional.keyEqualTo(

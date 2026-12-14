@@ -27,10 +27,10 @@
 package onyx.components.freemarker;
 
 import com.google.common.collect.ImmutableMap;
+import com.kolich.buildversion.BuildVersion;
 import curacao.annotations.Component;
 import curacao.annotations.Injectable;
 import curacao.freemarker.components.AbstractFreeMarkerContentRenderer;
-import com.kolich.buildversion.BuildVersion;
 import onyx.components.config.OnyxConfig;
 import onyx.components.config.authentication.SessionConfig;
 

@@ -48,6 +48,7 @@ import onyx.components.storage.sizer.OnyxSizerConfig;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import javax.annotation.Nullable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -140,6 +141,7 @@ public final class ReadmeConfigTest extends AbstractOnyxTest {
      * that fails for any other reason found its setting and then could not use it, which is
      * expected of the README's placeholders (a signer key that is not a key, say).
      */
+    @Nullable
     private static ConfigException readSetting(
             final Object config,
             final Method getter) throws Exception {

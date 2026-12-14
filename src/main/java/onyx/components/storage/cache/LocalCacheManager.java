@@ -205,7 +205,8 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
                     .exceptionally(t -> {
                         LOG.error("Failed to download resource cache file: {}", cachedResource, t);
                         return null;
-                    }).join();
+                    })
+                    .join();
 
             // The handler returns null for every failure - a non-200 response it aborted as
             // well as one that threw - and exceptionally() above recovers a failed future
@@ -258,6 +259,11 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
         asyncCacheExecutorService_.submit(() -> deleteResourceFromCache(resource));
     }
 
+    @Override
+    public void destroy() throws Exception {
+        asyncHttpClient_.close();
+    }
+
     /**
      * Attempt to auto-create the local cache directory. If the creation fails for any
      * reason, move on with a warning as this won't impact operation of the app. If the
@@ -303,11 +309,6 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
         return DigestUtils.sha256Hex(resourcePath);
     }
 
-    @Override
-    public void destroy() throws Exception {
-        asyncHttpClient_.close();
-    }
-
     /**
      * An {@link AsyncHandler} implementation that streams a file download directly to disk,
      * buffering very little in memory.
@@ -320,9 +321,9 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
         private final Path tempFilePath_;
         private final OutputStream os_;
 
-        private volatile boolean failed_ = false;
+        private volatile boolean failed_;
 
-        private final AtomicLong bytesWritten_ = new AtomicLong(0L);
+        private final AtomicLong bytesWritten_;
 
         private StreamedFileDownloadAsyncHandler(
                 final Path filePath) throws Exception {
@@ -330,6 +331,8 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
             tempFilePath_ = filePath.resolveSibling(filePath.getFileName() + "-"
                     + UUID.randomUUID() + ".tmp");
             os_ = Files.newOutputStream(tempFilePath_);
+            failed_ = false;
+            bytesWritten_ = new AtomicLong(0L);
         }
 
         @Override
@@ -381,6 +384,7 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
             closeAndCleanup();
         }
 
+        @Nullable
         @Override
         public Path onCompleted() throws Exception {
             if (failed_) {
@@ -391,6 +395,7 @@ public final class LocalCacheManager implements CacheManager, ComponentDestroyab
             os_.close();
             Files.move(tempFilePath_, filePath_, StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
+
             return filePath_;
         }
 

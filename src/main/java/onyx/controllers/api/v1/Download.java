@@ -51,8 +51,8 @@ import java.net.URL;
 import java.time.Instant;
 
 import static curacao.annotations.Route.Method.GET;
-import static onyx.util.UserUtils.userIsNotOwner;
 import static onyx.util.PathUtils.normalizePath;
+import static onyx.util.UserUtils.userIsNotOwner;
 
 @Controller
 public final class Download extends AbstractOnyxApiController {

@@ -32,10 +32,10 @@ import curacao.core.servlet.AsyncContext;
 import curacao.core.servlet.HttpResponse;
 import curacao.freemarker.entities.FreeMarkerContent;
 import curacao.freemarker.mappers.AbstractFreeMarkerContentResponseMapper;
-import onyx.components.freemarker.FreeMarkerContentRenderer;
 import onyx.components.authentication.CookieManager;
-import onyx.components.security.OnyxStringSigner;
+import onyx.components.freemarker.FreeMarkerContentRenderer;
 import onyx.components.freemarker.OnyxFreeMarkerContent;
+import onyx.components.security.OnyxStringSigner;
 import onyx.exceptions.resource.ResourceNotFoundException;
 import org.apache.commons.lang3.StringUtils;
 

@@ -26,6 +26,7 @@
 
 package onyx.components.search.solr;
 
+import com.google.common.collect.ImmutableList;
 import onyx.components.search.SearchConfig;
 import onyx.entities.storage.aws.dynamodb.Resource;
 import org.junit.jupiter.api.AfterEach;
@@ -210,7 +211,7 @@ public final class EmbeddedSolrIntegrationTest {
             final List<Resource> resources) {
         return resources.stream()
                 .map(Resource::getPath)
-                .toList();
+                .collect(ImmutableList.toImmutableList());
     }
 
     private static Resource newFile(

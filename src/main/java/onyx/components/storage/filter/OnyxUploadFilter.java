@@ -51,6 +51,7 @@ public final class OnyxUploadFilter implements UploadFilter {
     public OnyxUploadFilter(
             final List<String> filtered) {
         checkNotNull(filtered, "Upload filter list cannot be null.");
+
         filtered_ = filtered.stream()
                 .map(String::toLowerCase)
                 .collect(ImmutableList.toImmutableList());

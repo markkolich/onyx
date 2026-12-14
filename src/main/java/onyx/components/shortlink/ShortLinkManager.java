@@ -34,6 +34,7 @@ import java.net.URL;
 
 public interface ShortLinkManager {
 
+    @Nullable
     URL createShortLinkForResource(
             final Resource resource);
 

@@ -27,6 +27,7 @@
 package onyx.controllers.api.v1;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.ImmutableList;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
@@ -34,10 +35,10 @@ import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.Query;
 import curacao.annotations.parameters.RequestBody;
 import curacao.entities.empty.StatusCodeOnlyCuracaoEntity;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.config.OnyxConfig;
 import onyx.components.config.aws.AwsConfig;
 import onyx.components.config.cache.LocalCacheConfig;
+import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.AssetManager;
 import onyx.components.storage.CacheManager;
 import onyx.components.storage.MetadataManager;
@@ -62,8 +63,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.URL;
-import com.google.common.collect.ImmutableList;
-
 import java.util.List;
 
 import static curacao.annotations.Route.Method.DELETE;

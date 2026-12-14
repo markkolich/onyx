@@ -27,6 +27,7 @@
 package onyx.controllers;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.collect.ImmutableList;
 import com.google.common.net.MediaType;
 import curacao.freemarker.entities.FreeMarkerContent;
 import onyx.components.storage.ResourceManager;
@@ -79,7 +80,7 @@ public final class IndexTest extends AbstractOnyxControllerTest {
         final List<String> lines = fmcRenderer_.contentToString(responseEntity).lines()
                 .map(String::strip)
                 .filter(StringUtils::isNotBlank)
-                .toList();
+                .collect(ImmutableList.toImmutableList());
         assertEquals(List.of("User-agent: *", "Disallow: /api/"), lines);
     }
 

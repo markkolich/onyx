@@ -126,6 +126,7 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
             if (localCacheConfig_.localCacheEnabled()) {
                 cacheManager_.deleteResourceFromCacheAsync(file);
             }
+
             // Unlike the asset itself, metadata is always fully purged here regardless - it's
             // disposable/regenerable derived data that would otherwise become
             // stale for whatever new content is about to be uploaded to this same path.
@@ -134,6 +135,7 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
             throw new ApiConflictException("File or other resource at path already exists: "
                     + normalizedPath);
         }
+
         return file;
     }
 
@@ -191,6 +193,7 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
             throw new ApiForbiddenException("Authenticated user is not the owner of parent directory: "
                     + parentPath);
         }
+
         return parent;
     }
 
@@ -212,8 +215,8 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
         final BigDecimal cost = costAnalyzer_.computeResourceCost(request.getSize(), now);
 
         // Preserve the existing description on the file resource, if one exists.
-        final String existingDescription = (existingFile != null) ?
-                existingFile.getDescription() : StringUtils.EMPTY;
+        final String existingDescription = (existingFile != null)
+                ? existingFile.getDescription() : StringUtils.EMPTY;
         final String description = StringUtils.defaultIfBlank(request.getDescription(),
                 existingDescription);
 

@@ -51,15 +51,12 @@ public final class OnyxCostAnalyzer implements CostAnalyzer {
     }
 
     /**
-     * Computes the storage cost for a resource based on its size and the
-     * applicable S3 tier. The tier is determined by the number of days
-     * since the resource was last accessed (or created, if never accessed).
+     * Computes the storage cost of the given resource, as a {@link BigDecimal}, from its size
+     * and the applicable S3 tier. The tier is determined by the number of days since the resource
+     * was last accessed (or created, if never accessed).
      *
      * <p>The tiers are sorted by {@code daysSinceLastAccess} ascending.
      * The highest matching threshold wins (list is walked in reverse).
-     *
-     * @param resource the resource to compute cost for
-     * @return the computed cost as a {@link BigDecimal}
      */
     @Override
     public BigDecimal computeResourceCost(
@@ -79,16 +76,12 @@ public final class OnyxCostAnalyzer implements CostAnalyzer {
     }
 
     /**
-     * Computes the storage cost for a resource based on its size and the
-     * applicable S3 tier. The tier is determined by the number of days
-     * since the resource was last accessed (or created, if never accessed).
+     * Computes the storage cost, as a {@link BigDecimal}, of a resource of the given size in
+     * bytes that was last accessed at the given instant, from the applicable S3 tier. The tier is
+     * determined by the number of days since that instant.
      *
      * <p>The tiers are sorted by {@code daysSinceLastAccess} ascending.
      * The highest matching threshold wins (list is walked in reverse).
-     *
-     * @param resourceSize the byte size of the resource
-     * @param lastAccessed the last accessed instant of the resource
-     * @return the computed cost as a {@link BigDecimal}
      */
     @Override
     public BigDecimal computeResourceCost(
@@ -108,7 +101,7 @@ public final class OnyxCostAnalyzer implements CostAnalyzer {
             }
         }
 
-        // cost = (size_bytes / bytes_per_gb) * cost_per_gb_per_month
+        // The cost is (size_bytes / bytes_per_gb) * cost_per_gb_per_month.
         return BigDecimal.valueOf(resourceSize)
                 .divide(BYTES_PER_GB, MathContext.DECIMAL128)
                 .multiply(matchedTier.getCostPerGbPerMonth());

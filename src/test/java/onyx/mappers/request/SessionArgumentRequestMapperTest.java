@@ -44,18 +44,24 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 public final class SessionArgumentRequestMapperTest extends AbstractOnyxTest {
 
-    private final ApiKeyManager apiKeyManager_ = Mockito.mock(ApiKeyManager.class);
-    private final SessionManager sessionManager_ = Mockito.mock(SessionManager.class);
+    private final ApiKeyManager apiKeyManager_;
+    private final SessionManager sessionManager_;
 
-    private final HttpRequest request_ = Mockito.mock(HttpRequest.class);
-    private final CuracaoContext context_ = Mockito.mock(CuracaoContext.class);
+    private final HttpRequest request_;
+    private final CuracaoContext context_;
 
-    private final Session session_ = Mockito.mock(Session.class);
+    private final Session session_;
 
-    private final SessionArgumentRequestMapper mapper_ =
-            new SessionArgumentRequestMapper(apiKeyManager_, sessionManager_);
+    private final SessionArgumentRequestMapper mapper_;
 
     public SessionArgumentRequestMapperTest() throws Exception {
+        apiKeyManager_ = Mockito.mock(ApiKeyManager.class);
+        sessionManager_ = Mockito.mock(SessionManager.class);
+        request_ = Mockito.mock(HttpRequest.class);
+        context_ = Mockito.mock(CuracaoContext.class);
+        session_ = Mockito.mock(Session.class);
+        mapper_ = new SessionArgumentRequestMapper(apiKeyManager_, sessionManager_);
+
         Mockito.when(context_.getRequest()).thenReturn(request_);
     }
 
