@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.kolich</groupId>
         <artifactId>kolich-parent</artifactId>
-        <version>1.3.4</version>
+        <version>1.4.0</version>
     </parent>
 
     <groupId>onyx</groupId>
@@ -24,11 +24,9 @@
         <project.java-build.version>[25,)</project.java-build.version>
 
         <!--
-            Overrides of versions kolich-parent manages, so that its inherited
-            dependencyManagement resolves to these instead. Here rather than in the parent
-            because Jetty 12 is not a drop-in for Jetty 11: it needs the EE11 artifacts
-            below, and every other kolich-parent consumer is still on Jetty 11. Move these
-            up to the parent once the rest have followed.
+            The Jetty that curacao-jetty12-server brings. Onyx declares no Jetty artifacts of
+            its own; this is here only so that the Jetty libraries arriving through Solr are
+            held to the same version (see dependencyManagement). Keep it in step with Curacao.
         -->
         <jetty.version>12.1.15</jetty.version>
 
@@ -60,35 +58,17 @@
     <dependencyManagement>
         <dependencies>
             <!--
-                Jetty artifacts that arrive transitively through Solr, pinned to the same
-                version as the server. kolich-parent manages the ones Onyx declares, but not
-                these, and Maven's nearest-wins would otherwise settle jetty-util on Solr's
-                12.0.x while the server runs 12.1.x.
+                Every Jetty artifact at the version of the server, which arrives through
+                curacao-jetty12-server. Solr brings Jetty's client libraries from the 12.0
+                line, and Maven's nearest-wins would otherwise settle jetty-util, jetty-http
+                and jetty-io on Solr's 12.0.x while the server runs 12.1.x.
             -->
             <dependency>
                 <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-util</artifactId>
+                <artifactId>jetty-bom</artifactId>
                 <version>${jetty.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-client</artifactId>
-                <version>${jetty.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-alpn-java-client</artifactId>
-                <version>${jetty.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty.http2</groupId>
-                <artifactId>jetty-http2-client</artifactId>
-                <version>${jetty.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.eclipse.jetty.http2</groupId>
-                <artifactId>jetty-http2-client-transport</artifactId>
-                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -136,27 +116,6 @@
         <dependency>
             <groupId>curacao</groupId>
             <artifactId>curacao-freemarker</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-server</artifactId>
-        </dependency>
-        <!--
-            Jetty 12 moved the servlet container out of core into one module per Servlet
-            specification; EE11 is the Servlet 6.1 one, which is what curacao-servlet-jakarta
-            is built against. These carry their own version because kolich-parent's
-            dependencyManagement only knows the Jetty 11 artifact names.
-        -->
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11</groupId>
-            <artifactId>jetty-ee11-servlet</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11</groupId>
-            <artifactId>jetty-ee11-webapp</artifactId>
-            <version>${jetty.version}</version>
         </dependency>
 
         <dependency>

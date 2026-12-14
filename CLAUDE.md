@@ -74,6 +74,8 @@ Uses HOCON (Lightbend/Typesafe Config). Key config sections:
 
 - Checkstyle and PMD are enforced; the rules come from `kolich-build-config`, loaded off the
   plugin classpath and wired up in the `kolich-parent` POM rather than kept in this repo
+- The style those rules enforce, and the parts of it no rule can check, are written down in
+  `CODESTYLE.md` at the root of `kolich-parent`; read it before writing new code
 - Compiler warnings treated as errors (`-Werror`)
 - All code must pass `mvn package` which runs checkstyle, PMD, and duplicate-finder
 
@@ -89,7 +91,7 @@ Uses HOCON (Lightbend/Typesafe Config). Key config sections:
 The static assets use a Gulp 5 pipeline managed by `frontend-maven-plugin` 2.0.2:
 - Source: `src/main/webapp/static/`
 - Built automatically during `mvn package` via `frontend-maven-plugin`
-- Node v24.21.0 / npm 11.19.0 installed locally by Maven into `src/main/webapp/static/node/`
+- Node v24.24.0 / npm 11.21.3 installed locally by Maven into `src/main/webapp/static/node/`
 - Output: `build/app.{css,js}` (concatenated), `release/app.min.{css,js}` (minified + bannered)
 
 ### Gulp tasks
