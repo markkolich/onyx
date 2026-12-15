@@ -83,7 +83,7 @@ public interface UploadFileRequest extends OnyxApiRequestEntity {
         }
 
         public UploadFileRequest build() {
-            checkState(size_ >= 0L, "Size must be >= 0");
+            checkState(size_ >= 0L, "Size must be >= 0.");
             checkNotNull(description_, "Description cannot be null.");
             checkNotNull(visibility_, "Visibility cannot be null.");
 

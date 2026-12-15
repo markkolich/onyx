@@ -367,7 +367,7 @@ public final class Resource {
 
         public Builder setSize(
                 final long size) {
-            checkState(size >= 0L, "Resource size must be >= 0");
+            checkState(size >= 0L, "Resource size must be >= 0.");
 
             size_ = size;
             return this;
@@ -425,7 +425,7 @@ public final class Resource {
             checkNotNull(path_, "Resource path cannot be null.");
             checkState(path_.startsWith("/"), "Resource path must start with a '/'.");
             checkNotNull(parent_, "Resource parent cannot be null.");
-            checkState(size_ >= 0L, "Resource size must be >= 0");
+            checkState(size_ >= 0L, "Resource size must be >= 0.");
             checkNotNull(description_, "Resource description cannot be null.");
             checkNotNull(type_, "Resource type cannot be null.");
             checkNotNull(visibility_, "Resource visibility cannot be null.");
