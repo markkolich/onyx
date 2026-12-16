@@ -198,7 +198,7 @@ Onyx is configured with HOCON using [lightbend/config](https://github.com/lightb
 
 Every setting that is the same for most installations has a default, in [application.conf](src/main/resources/application.conf), which is also where each one is described. What is left is what belongs to your installation, and has to be set in a config file of your own.
 
-In development, create a `~/onyx-dev.conf` file with the following contents:
+In development, create a `~/.config/onyx/onyx-dev.conf` file with the following contents:
 
 ```hocon
 include "application"

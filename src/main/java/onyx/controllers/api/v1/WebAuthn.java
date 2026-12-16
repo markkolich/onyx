@@ -157,6 +157,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
                 .build();
         final PublicKeyCredentialCreationOptions creationOptions =
                 relyingParty_.startRegistration(startRegOptions);
+        final ByteArray challenge = creationOptions.getChallenge();
 
         final long challengeTimeoutInSeconds =
                 webAuthnConfig_.getChallengeTimeout(TimeUnit.SECONDS);
@@ -166,7 +167,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
                 new WebAuthnRegistrationRequest.Builder()
                 .setId(UUID.randomUUID().toString())
                 .setUsername(username)
-                .setChallenge(creationOptions.getChallenge().getBase64Url())
+                .setChallenge(challenge.getBase64Url())
                 .setUserHandle(userHandle.getBase64Url())
                 .setCreationOptionsJson(creationOptions.toJson())
                 .setExpiry(expiry)
@@ -228,9 +229,10 @@ public final class WebAuthn extends AbstractOnyxApiController {
                     .build();
             final RegistrationResult registrationResult =
                     relyingParty_.finishRegistration(finishRegOptions);
+            final PublicKeyCredentialDescriptor keyId = registrationResult.getKeyId();
 
             final RegisteredCredential registeredCredential = RegisteredCredential.builder()
-                    .credentialId(registrationResult.getKeyId().getId())
+                    .credentialId(keyId.getId())
                     .userHandle(userHandle)
                     .publicKeyCose(registrationResult.getPublicKeyCose())
                     .signatureCount(registrationResult.getSignatureCount())
@@ -334,8 +336,9 @@ public final class WebAuthn extends AbstractOnyxApiController {
                 throw new ApiBadRequestException("WebAuthn authentication verification failed.");
             }
 
+            final RegisteredCredential credential = assertionResult.getCredential();
             webAuthnCredentialRepository_.updateSignatureCount(
-                    assertionResult.getCredential().getCredentialId(),
+                    credential.getCredentialId(),
                     assertionResult.getSignatureCount());
 
             final String username = assertionResult.getUsername();

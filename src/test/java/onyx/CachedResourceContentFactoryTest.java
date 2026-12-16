@@ -26,6 +26,7 @@
 
 package onyx;
 
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import org.eclipse.jetty.ee11.servlet.ResourceServlet;
 import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
@@ -138,8 +139,9 @@ public final class CachedResourceContentFactoryTest {
                 return null;
             }
 
+            final ServletContext servletContext = getServletContext();
             return new ResourceHttpContent(ResourceFactory.root().newResource(CACHED_FILE.get()),
-                    getServletContext().getMimeType(segments[1]));
+                    servletContext.getMimeType(segments[1]));
         }
 
     }

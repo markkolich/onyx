@@ -99,8 +99,9 @@ public final class ReadmeConfigTest extends AbstractOnyxTest {
 
     @Test
     public void readmeExampleAndDefaultsTogetherSetEverySettingTest() throws Exception {
+        final Config readmeExample = loadReadmeExample();
         final OnyxConfig onyxConfig = Mockito.mock(OnyxConfig.class);
-        Mockito.when(onyxConfig.getOnyxConfig()).thenReturn(loadReadmeExample().getConfig("onyx"));
+        Mockito.when(onyxConfig.getOnyxConfig()).thenReturn(readmeExample.getConfig("onyx"));
 
         final List<String> missing = Lists.newArrayList();
         for (final Class<?> configClass : CONFIG_CLASSES) {

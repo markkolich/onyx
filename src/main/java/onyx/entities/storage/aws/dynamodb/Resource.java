@@ -317,7 +317,7 @@ public final class Resource {
     @Deprecated
     @DynamoDbIgnore
     public Date getCreatedDate() {
-        return new Date(getCreatedAt().toEpochMilli());
+        return new Date(createdAt_.toEpochMilli());
     }
 
     /**
@@ -330,7 +330,7 @@ public final class Resource {
     @Deprecated
     @DynamoDbIgnore
     public Date getLastAccessedDate() {
-        return (lastAccessedAt_ != null) ? new Date(getLastAccessedAt().toEpochMilli()) : null;
+        return (lastAccessedAt_ != null) ? new Date(lastAccessedAt_.toEpochMilli()) : null;
     }
 
     @Override

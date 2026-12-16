@@ -31,6 +31,7 @@ import curacao.annotations.Injectable;
 import curacao.components.CuracaoComponent;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
+import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.impl.StdSchedulerFactory;
 import org.quartz.listeners.JobListenerSupport;
@@ -71,7 +72,8 @@ public final class SimpleQuartzSchedulerFactory
             public void jobToBeExecuted(
                     final JobExecutionContext context) {
                 final JobDetail jobDetail = context.getJobDetail();
-                Thread.currentThread().setName(jobDetail.getKey().getName());
+                final JobKey jobKey = jobDetail.getKey();
+                Thread.currentThread().setName(jobKey.getName());
             }
         });
     }

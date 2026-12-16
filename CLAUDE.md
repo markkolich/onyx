@@ -12,8 +12,8 @@ Onyx is a self-hosted web interface for AWS S3 file management. It stores files 
 # Build the project (outputs to dist/onyx-0.1-runnable.jar)
 mvn package
 
-# Run locally (requires ~/onyx-dev.conf or specify config path)
-java -Dconfig.file=~/onyx-dev.conf -jar dist/onyx-0.1-runnable.jar
+# Run locally (requires ~/.config/onyx/onyx-dev.conf or specify config path)
+java -Dconfig.file=~/.config/onyx/onyx-dev.conf -jar dist/onyx-0.1-runnable.jar
 
 # Run tests only
 mvn test

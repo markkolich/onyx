@@ -26,6 +26,11 @@
         <appender-ref ref="STDOUT"/>
     </logger>
 
+    <!-- Squelch Quartz's startup banner and INFO lines. -->
+    <logger name="org.quartz" additivity="false" level="WARN">
+        <appender-ref ref="STDOUT"/>
+    </logger>
+
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
     </root>

@@ -92,9 +92,13 @@ public final class OnyxS3WebAuthnCredentialRepository implements WebAuthnCredent
     public void addCredential(
             final String username,
             final RegisteredCredential credential) {
+        final String credentialId = credential.getCredentialId().getBase64Url();
+        final String publicKeyCose = credential.getPublicKeyCose().getBase64Url();
+        final String encodedUserHandle = credential.getUserHandle().getBase64Url();
+
         final WebAuthnCredential newCredential = new WebAuthnCredential.Builder()
-                .setCredentialId(credential.getCredentialId().getBase64Url())
-                .setPublicKeyCose(credential.getPublicKeyCose().getBase64Url())
+                .setCredentialId(credentialId)
+                .setPublicKeyCose(publicKeyCose)
                 .setSignatureCount(credential.getSignatureCount())
                 .build();
 
@@ -110,7 +114,7 @@ public final class OnyxS3WebAuthnCredentialRepository implements WebAuthnCredent
 
         final WebAuthnUserCredential updatedCredential = new WebAuthnUserCredential.Builder()
                 .setUsername(username)
-                .setUserHandle(credential.getUserHandle().getBase64Url())
+                .setUserHandle(encodedUserHandle)
                 .setCredentials(credentialsBuilder.build())
                 .build();
         putCredentialForUser(username, updatedCredential);
@@ -118,8 +122,8 @@ public final class OnyxS3WebAuthnCredentialRepository implements WebAuthnCredent
         final WebAuthnUserHandle userHandle = new WebAuthnUserHandle.Builder()
                 .setUsername(username)
                 .build();
-        putUserHandle(credential.getUserHandle().getBase64Url(), userHandle);
-        putUserHandleForCredentialId(credential.getCredentialId().getBase64Url(), userHandle);
+        putUserHandle(encodedUserHandle, userHandle);
+        putUserHandleForCredentialId(credentialId, userHandle);
     }
 
     @Override
