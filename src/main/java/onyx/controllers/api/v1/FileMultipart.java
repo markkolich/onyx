@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,7 +26,6 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
@@ -34,11 +33,11 @@ import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.Query;
 import curacao.annotations.parameters.RequestBody;
+import curacao.entities.ResponseEntity;
 import curacao.entities.empty.StatusCodeOnlyCuracaoEntity;
 import onyx.components.config.OnyxConfig;
 import onyx.components.config.aws.AwsConfig;
 import onyx.components.config.cache.LocalCacheConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.AssetManager;
 import onyx.components.storage.CacheManager;
 import onyx.components.storage.MetadataManager;
@@ -56,6 +55,7 @@ import onyx.exceptions.api.ApiForbiddenException;
 import onyx.exceptions.api.ApiNotFoundException;
 import onyx.exceptions.api.ApiPreconditionFailedException;
 import onyx.exceptions.api.ApiUnauthorizedException;
+import onyx.filters.JsonContentTypeFilter;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -68,6 +68,8 @@ import java.util.List;
 import static curacao.annotations.Route.Method.DELETE;
 import static curacao.annotations.Route.Method.POST;
 import static curacao.annotations.Route.Method.PUT;
+import static curacao.core.servlet.HttpStatus.SC_CREATED;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toResourceResponse;
 import static onyx.util.FileUtils.humanReadableByteCountBin;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.userIsNotOwner;
@@ -82,8 +84,6 @@ public final class FileMultipart extends AbstractOnyxFileApiController {
 
     private final AwsConfig awsConfig_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public FileMultipart(
             final OnyxConfig onyxConfig,
@@ -94,17 +94,16 @@ public final class FileMultipart extends AbstractOnyxFileApiController {
             final ResourceManager resourceManager,
             final MetadataManager metadataManager,
             final CostAnalyzer costAnalyzer,
-            final UploadFilter uploadFilter,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final UploadFilter uploadFilter) {
         super(onyxConfig, localCacheConfig, assetManager, cacheManager, resourceManager, metadataManager,
                 costAnalyzer, uploadFilter);
         awsConfig_ = awsConfig;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/file-multipart/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = POST)
-    public InitiateMultipartUploadResponse initiateMultipartUpload(
+            methods = POST,
+            filters = JsonContentTypeFilter.class)
+    public ResponseEntity<InitiateMultipartUploadResponse> initiateMultipartUpload(
             @Path("username") final String username,
             @Path("path") final String path,
             @Query("recursive") final Boolean recursive,
@@ -126,7 +125,7 @@ public final class FileMultipart extends AbstractOnyxFileApiController {
                     humanReadableByteCountBin(MULTIPART_MIN_PART_SIZE)));
         }
 
-        final long uploadRequestSize = request.getSize();
+        final long uploadRequestSize = request.size();
         final long maxUploadRequestSize = awsConfig_.getAwsS3MultipartUploadMaxFileSize();
         if (uploadRequestSize > maxUploadRequestSize) {
             LOG.warn("Multipart upload size exceeds allowed maximum: {}-bytes > {}-bytes ({}): {}/{}",
@@ -178,24 +177,22 @@ public final class FileMultipart extends AbstractOnyxFileApiController {
             final URL presignedUrl =
                     assetManager_.getPresignedUploadUrlForPart(newFile, uploadId, partNumber, thisPartSize);
 
-            final InitiateMultipartUploadResponse.Part part = new InitiateMultipartUploadResponse.Part.Builder()
-                    .setPartNumber(partNumber)
-                    .setPresignedUrl(presignedUrl.toString())
-                    .build();
+            final InitiateMultipartUploadResponse.Part part =
+                    new InitiateMultipartUploadResponse.Part(partNumber, presignedUrl.toString());
             partsBuilder.add(part);
         }
 
         final List<InitiateMultipartUploadResponse.Part> parts = partsBuilder.build();
 
-        return new InitiateMultipartUploadResponse.Builder(objectMapper_)
-                .setUploadId(uploadId)
-                .setPartSize(partSize)
-                .setParts(parts)
-                .build();
+        final InitiateMultipartUploadResponse initiated =
+                new InitiateMultipartUploadResponse(uploadId, partSize, parts);
+
+        return ResponseEntity.status(SC_CREATED).body(initiated);
     }
 
     @Route(value = "^/api/v1/file-multipart/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = PUT)
+            methods = PUT,
+            filters = JsonContentTypeFilter.class)
     public ResourceResponse completeMultipartUpload(
             @Path("username") final String username,
             @Path("path") final String path,
@@ -223,10 +220,9 @@ public final class FileMultipart extends AbstractOnyxFileApiController {
                     + normalizedPath);
         }
 
-        assetManager_.completeMultipartUpload(file, uploadId, request.getParts());
+        assetManager_.completeMultipartUpload(file, uploadId, request.parts());
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, file, session)
-                .build();
+        return toResourceResponse(file, session);
     }
 
     @Route(value = "^/api/v1/file-multipart/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",

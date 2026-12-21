@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -55,7 +55,9 @@ public final class ListHomeDirectories {
         final DynamoDbIndex<Resource> parentIndex = resourceTable.index(PARENT_INDEX_NAME);
 
         final QueryConditional queryConditional = QueryConditional.keyEqualTo(
-                Key.builder().partitionValue(ResourceManager.ROOT_PATH).build());
+                Key.builder()
+                .partitionValue(ResourceManager.ROOT_PATH)
+                .build());
 
         final Expression filterExpression = Expression.builder()
                 .expression("#type = :type")
@@ -82,7 +84,9 @@ public final class ListHomeDirectories {
 
     private static Map<String, AttributeValue> buildExpressionValues() {
         return ImmutableMap.of(":type",
-                AttributeValue.builder().s(Resource.Type.DIRECTORY.toString()).build());
+                AttributeValue.builder()
+                        .s(Resource.Type.DIRECTORY.toString())
+                        .build());
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -29,16 +29,16 @@ package onyx.mappers.request.api;
 import curacao.annotations.Injectable;
 import curacao.annotations.Mapper;
 import onyx.components.jackson.OnyxJacksonObjectMapper;
-import onyx.entities.api.request.v1.CreateApiKeyRequest;
+import onyx.entities.api.request.v1.CompleteMultipartUploadRequest;
 
 @Mapper
-public final class CreateApiKeyRequestArgumentRequestMapper
-        extends AbstractApiArgumentRequestMapper<CreateApiKeyRequest> {
+public final class CompleteMultipartUploadRequestMapper
+        extends AbstractApiRequestBodyMapper<CompleteMultipartUploadRequest> {
 
     @Injectable
-    public CreateApiKeyRequestArgumentRequestMapper(
+    public CompleteMultipartUploadRequestMapper(
             final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
-        super(CreateApiKeyRequest.class, onyxJacksonObjectMapper.getObjectMapper());
+        super(CompleteMultipartUploadRequest.class, onyxJacksonObjectMapper.getObjectMapper());
     }
 
 }

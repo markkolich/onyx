@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -65,7 +65,8 @@ public final class OnyxConfigUserAuthenticator implements UserAuthenticator, Com
         sessionConfig_ = sessionConfig;
         resourceManager_ = resourceManager;
 
-        pwHasher_ = new PasswordHasher.Builder().build();
+        pwHasher_ = new PasswordHasher.Builder()
+                .build();
         userCredentials_ = sessionConfig_.getUsers();
     }
 

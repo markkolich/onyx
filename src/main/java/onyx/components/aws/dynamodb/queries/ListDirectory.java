@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -65,7 +65,9 @@ public final class ListDirectory {
         final DynamoDbIndex<Resource> parentIndex = resourceTable.index(PARENT_INDEX_NAME);
 
         final QueryConditional queryConditional = QueryConditional.keyEqualTo(
-                Key.builder().partitionValue(directory_.getPath()).build());
+                Key.builder()
+                .partitionValue(directory_.getPath())
+                .build());
 
         final QueryEnhancedRequest request = QueryEnhancedRequest.builder()
                 .queryConditional(queryConditional)
@@ -105,7 +107,9 @@ public final class ListDirectory {
             final String valuePlaceholder = ":vis" + idx;
             expression.append(namePlaceholder).append(" = ").append(valuePlaceholder);
             nameBuilder.put(namePlaceholder, "visibility");
-            valueBuilder.put(valuePlaceholder, AttributeValue.builder().s(v.toString()).build());
+            valueBuilder.put(valuePlaceholder, AttributeValue.builder()
+                    .s(v.toString())
+                    .build());
             idx++;
         }
 

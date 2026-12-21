@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,69 +26,18 @@
 
 package onyx.entities.api.response.v1.webauthn;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface WebAuthnLoginBeginResponse extends OnyxApiResponseEntity {
+public record WebAuthnLoginBeginResponse(
+        String requestId,
+        JsonNode publicKeyCredentialRequestOptions) implements ApiResponse {
 
-    @JsonProperty("requestId")
-    String getRequestId();
-
-    @JsonProperty("publicKeyCredentialRequestOptions")
-    JsonNode getPublicKeyCredentialRequestOptions();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String requestId_;
-
-        private JsonNode publicKeyCredentialRequestOptions_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setRequestId(
-                final String requestId) {
-            requestId_ = requestId;
-            return this;
-        }
-
-        public Builder setPublicKeyCredentialRequestOptions(
-                final JsonNode publicKeyCredentialRequestOptions) {
-            publicKeyCredentialRequestOptions_ = publicKeyCredentialRequestOptions;
-            return this;
-        }
-
-        public WebAuthnLoginBeginResponse build() {
-            checkNotNull(requestId_, "Request ID cannot be null.");
-            checkNotNull(publicKeyCredentialRequestOptions_,
-                    "Public key credential request options cannot be null.");
-
-            return new WebAuthnLoginBeginResponse() {
-                @Override
-                public String getRequestId() {
-                    return requestId_;
-                }
-
-                @Override
-                public JsonNode getPublicKeyCredentialRequestOptions() {
-                    return publicKeyCredentialRequestOptions_;
-                }
-
-                @JsonIgnore
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public WebAuthnLoginBeginResponse {
+        checkNotNull(requestId, "Request ID cannot be null.");
+        checkNotNull(publicKeyCredentialRequestOptions, "Public key credential request options cannot be null.");
     }
 
 }

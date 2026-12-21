@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -29,16 +29,16 @@ package onyx.mappers.request.api;
 import curacao.annotations.Injectable;
 import curacao.annotations.Mapper;
 import onyx.components.jackson.OnyxJacksonObjectMapper;
-import onyx.entities.api.request.v1.CreateDirectoryRequest;
+import onyx.entities.api.request.v1.UploadFileRequest;
 
 @Mapper
-public final class CreateDirectoryRequestArgumentRequestMapper
-        extends AbstractApiArgumentRequestMapper<CreateDirectoryRequest> {
+public final class UploadFileRequestMapper
+        extends AbstractApiRequestBodyMapper<UploadFileRequest> {
 
     @Injectable
-    public CreateDirectoryRequestArgumentRequestMapper(
+    public UploadFileRequestMapper(
             final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
-        super(CreateDirectoryRequest.class, onyxJacksonObjectMapper.getObjectMapper());
+        super(UploadFileRequest.class, onyxJacksonObjectMapper.getObjectMapper());
     }
 
 }

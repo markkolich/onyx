@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -56,7 +56,8 @@ public final class AwsServiceExceptionResponseMapper
             final HttpResponse response,
             @Nonnull final AwsServiceException entity) throws Exception {
         final FreeMarkerContent content =
-                OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/502.ftl", SC_BAD_GATEWAY).build();
+                OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/502.ftl", SC_BAD_GATEWAY)
+                .build();
 
         renderFreeMarkerContent(response, content);
     }

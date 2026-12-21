@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -54,7 +54,9 @@ public final class GetResource {
     public Resource run(
             final DynamoDbTable<Resource> resourceTable) {
         final QueryConditional queryConditional = QueryConditional.keyEqualTo(
-                Key.builder().partitionValue(path_).build());
+                Key.builder()
+                .partitionValue(path_)
+                .build());
 
         final List<Resource> resources = resourceTable.query(queryConditional)
                 .items()

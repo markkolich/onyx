@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -55,7 +55,8 @@ public interface DirectoryListing {
     }
 
     static DirectoryListing of() {
-        return new Builder(ImmutableList.of()).build();
+        return new Builder(ImmutableList.of())
+                .build();
     }
 
     final class Builder {

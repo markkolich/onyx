@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -28,7 +28,6 @@ package onyx.controllers.api.v1;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.ImmutableSet;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.AbstractOnyxControllerTest;
 import onyx.entities.api.response.v1.FavoritesResponse;
@@ -67,15 +66,14 @@ public final class FavoritesTest extends AbstractOnyxControllerTest {
                         ArgumentMatchers.eq(ImmutableSet.of(Resource.Type.FILE))))
                 .thenReturn(favorites);
 
-        final Favorites controller = new Favorites(onyxConfig_, resourceManager,
-                new OnyxJacksonObjectMapper());
+        final Favorites controller = new Favorites(onyxConfig_, resourceManager);
 
         final Session session = generateNewSession("foobar");
         final FavoritesResponse response =
                 controller.favoritesInUserHomeDirectory(session.getUsername(), session);
 
-        assertEquals("/foobar", response.getPath());
-        assertEquals(2, response.getChildren().size());
+        assertEquals("/foobar", response.path());
+        assertEquals(2, response.children().size());
     }
 
     @Test
@@ -90,14 +88,13 @@ public final class FavoritesTest extends AbstractOnyxControllerTest {
                         ArgumentMatchers.eq(ImmutableSet.of(Resource.Type.FILE))))
                 .thenReturn(Collections.emptyList());
 
-        final Favorites controller = new Favorites(onyxConfig_, resourceManager,
-                new OnyxJacksonObjectMapper());
+        final Favorites controller = new Favorites(onyxConfig_, resourceManager);
 
         final Session session = generateNewSession("foobar");
         final FavoritesResponse response =
                 controller.favoritesInUserHomeDirectory(session.getUsername(), session);
 
-        assertTrue(response.getChildren().isEmpty());
+        assertTrue(response.children().isEmpty());
     }
 
     @Test
@@ -109,8 +106,7 @@ public final class FavoritesTest extends AbstractOnyxControllerTest {
         Mockito.when(resourceManager.getResourceAtPath(ArgumentMatchers.eq("/foobar")))
                 .thenReturn(homeDirectory);
 
-        final Favorites controller = new Favorites(onyxConfig_, resourceManager,
-                new OnyxJacksonObjectMapper());
+        final Favorites controller = new Favorites(onyxConfig_, resourceManager);
 
         assertThrows(ApiNotFoundException.class,
                 () -> controller.favoritesInUserHomeDirectory("foobar", null));
@@ -125,8 +121,7 @@ public final class FavoritesTest extends AbstractOnyxControllerTest {
         Mockito.when(resourceManager.getResourceAtPath(ArgumentMatchers.eq("/foobar")))
                 .thenReturn(homeDirectory);
 
-        final Favorites controller = new Favorites(onyxConfig_, resourceManager,
-                new OnyxJacksonObjectMapper());
+        final Favorites controller = new Favorites(onyxConfig_, resourceManager);
 
         final Session session = generateNewSession("baz");
         assertThrows(ApiForbiddenException.class,
@@ -139,8 +134,7 @@ public final class FavoritesTest extends AbstractOnyxControllerTest {
         Mockito.when(resourceManager.getResourceAtPath(ArgumentMatchers.anyString()))
                 .thenReturn(null);
 
-        final Favorites controller = new Favorites(onyxConfig_, resourceManager,
-                new OnyxJacksonObjectMapper());
+        final Favorites controller = new Favorites(onyxConfig_, resourceManager);
 
         final Session session = generateNewSession("foobar");
         assertThrows(ApiNotFoundException.class,

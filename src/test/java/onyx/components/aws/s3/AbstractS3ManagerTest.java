@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -104,11 +104,23 @@ public final class AbstractS3ManagerTest {
      * missing filter cannot pass by only reading the first page.
      */
     private void stubTwoPagesOfVersions() {
-        final ObjectVersion keyV1 = ObjectVersion.builder().key(KEY).versionId("v1").build();
-        final ObjectVersion keyV2 = ObjectVersion.builder().key(KEY).versionId("v2").build();
-        final ObjectVersion sibling = ObjectVersion.builder().key(SIBLING_KEY).versionId("s1").build();
+        final ObjectVersion keyV1 = ObjectVersion.builder()
+                .key(KEY)
+                .versionId("v1")
+                .build();
+        final ObjectVersion keyV2 = ObjectVersion.builder()
+                .key(KEY)
+                .versionId("v2")
+                .build();
+        final ObjectVersion sibling = ObjectVersion.builder()
+                .key(SIBLING_KEY)
+                .versionId("s1")
+                .build();
         final ObjectVersion otherSibling =
-                ObjectVersion.builder().key(OTHER_SIBLING_KEY).versionId("s2").build();
+                ObjectVersion.builder()
+                .key(OTHER_SIBLING_KEY)
+                .versionId("s2")
+                .build();
 
         final ListObjectVersionsResponse firstPage = ListObjectVersionsResponse.builder()
                 .versions(keyV1, sibling)

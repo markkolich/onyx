@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,67 +26,16 @@
 
 package onyx.entities.api.response.v1.webauthn;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface WebAuthnLoginFinishResponse extends OnyxApiResponseEntity {
+public record WebAuthnLoginFinishResponse(
+        boolean success,
+        String redirectUrl) implements ApiResponse {
 
-    @JsonProperty("success")
-    boolean isSuccess();
-
-    @JsonProperty("redirectUrl")
-    String getRedirectUrl();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private Boolean success_;
-
-        private String redirectUrl_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setSuccess(
-                final boolean success) {
-            success_ = success;
-            return this;
-        }
-
-        public Builder setRedirectUrl(
-                final String redirectUrl) {
-            redirectUrl_ = redirectUrl;
-            return this;
-        }
-
-        public WebAuthnLoginFinishResponse build() {
-            checkNotNull(success_, "Success cannot be null.");
-            checkNotNull(redirectUrl_, "Redirect URL cannot be null.");
-
-            return new WebAuthnLoginFinishResponse() {
-                @Override
-                public boolean isSuccess() {
-                    return success_;
-                }
-
-                @Override
-                public String getRedirectUrl() {
-                    return redirectUrl_;
-                }
-
-                @JsonIgnore
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public WebAuthnLoginFinishResponse {
+        checkNotNull(redirectUrl, "Redirect URL cannot be null.");
     }
 
 }

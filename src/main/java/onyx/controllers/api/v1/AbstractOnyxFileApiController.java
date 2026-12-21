@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -162,7 +162,7 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
                         .setParent(elementParentPath)
                         .setDescription(StringUtils.EMPTY) // intentional
                         .setType(Resource.Type.DIRECTORY)
-                        .setVisibility(request.getVisibility())
+                        .setVisibility(request.visibility())
                         .setOwner(session.getUsername())
                         .setCreatedAt(Instant.now()) // now
                         .build();
@@ -212,21 +212,21 @@ public abstract class AbstractOnyxFileApiController extends AbstractOnyxApiContr
             final UploadFileRequest request,
             final Session session) {
         final Instant now = Instant.now();
-        final BigDecimal cost = costAnalyzer_.computeResourceCost(request.getSize(), now);
+        final BigDecimal cost = costAnalyzer_.computeResourceCost(request.size(), now);
 
         // Preserve the existing description on the file resource, if one exists.
         final String existingDescription = (existingFile != null)
                 ? existingFile.getDescription() : StringUtils.EMPTY;
-        final String description = StringUtils.defaultIfBlank(request.getDescription(),
+        final String description = StringUtils.defaultIfBlank(request.description(),
                 existingDescription);
 
         return new Resource.Builder()
                 .setPath(normalizedPath)
                 .setParent(parent.getPath())
-                .setSize(request.getSize())
+                .setSize(request.size())
                 .setDescription(StringUtils.trimToEmpty(description))
                 .setType(Resource.Type.FILE)
-                .setVisibility(request.getVisibility())
+                .setVisibility(request.visibility())
                 .setOwner(session.getUsername())
                 .setCreatedAt(now)
                 .setLastAccessedAt(now)

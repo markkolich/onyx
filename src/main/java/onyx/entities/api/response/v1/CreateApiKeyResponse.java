@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,111 +26,26 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import javax.annotation.Nullable;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static curacao.core.servlet.HttpStatus.SC_CREATED;
 
 /**
- * Carries the raw API key exactly once, at creation time. Nothing in this application
- * persists the raw key anywhere; this response is the only place it is ever visible.
+ * A new API key, in plain text, with what is stored of it: the plain text is returned only here, once.
  */
-public interface CreateApiKeyResponse extends OnyxApiResponseEntity {
+public record CreateApiKeyResponse(
+        String apiKey,
+        String keyHash,
+        @Nullable String description,
+        Instant createdAt) implements ApiResponse {
 
-    @JsonProperty("apiKey")
-    String getApiKey();
-
-    @JsonProperty("keyHash")
-    String getKeyHash();
-
-    @Nullable
-    @JsonProperty("description")
-    String getDescription();
-
-    @JsonProperty("createdAt")
-    Instant getCreatedAt();
-
-    @JsonIgnore
-    @Override
-    default int getStatus() {
-        return SC_CREATED;
-    }
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String apiKey_;
-        private String keyHash_;
-        private String description_;
-        private Instant createdAt_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setApiKey(
-                final String apiKey) {
-            apiKey_ = apiKey;
-            return this;
-        }
-
-        public Builder setKeyHash(
-                final String keyHash) {
-            keyHash_ = keyHash;
-            return this;
-        }
-
-        public Builder setDescription(
-                final String description) {
-            description_ = description;
-            return this;
-        }
-
-        public Builder setCreatedAt(
-                final Instant createdAt) {
-            createdAt_ = createdAt;
-            return this;
-        }
-
-        public CreateApiKeyResponse build() {
-            checkNotNull(apiKey_, "API key cannot be null.");
-            checkNotNull(keyHash_, "Key hash cannot be null.");
-            checkNotNull(createdAt_, "Created at instant cannot be null.");
-
-            return new CreateApiKeyResponse() {
-                @Override
-                public String getApiKey() {
-                    return apiKey_;
-                }
-
-                @Override
-                public String getKeyHash() {
-                    return keyHash_;
-                }
-
-                @Override
-                public String getDescription() {
-                    return description_;
-                }
-
-                @Override
-                public Instant getCreatedAt() {
-                    return createdAt_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public CreateApiKeyResponse {
+        checkNotNull(apiKey, "API key cannot be null.");
+        checkNotNull(keyHash, "Key hash cannot be null.");
+        checkNotNull(createdAt, "Created at instant cannot be null.");
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -75,7 +75,10 @@ public final class ListFavorites {
         final String prefix = path.endsWith("/") ? path : path + "/";
 
         final QueryConditional queryConditional = QueryConditional.sortBeginsWith(
-                Key.builder().partitionValue(directory_.getOwner()).sortValue(prefix).build());
+                Key.builder()
+                .partitionValue(directory_.getOwner())
+                .sortValue(prefix)
+                .build());
 
         final QueryEnhancedRequest request = QueryEnhancedRequest.builder()
                 .queryConditional(queryConditional)
@@ -104,7 +107,9 @@ public final class ListFavorites {
             final String valuePlaceholder = ":type" + idx;
             expression.append(namePlaceholder).append(" = ").append(valuePlaceholder);
             nameBuilder.put(namePlaceholder, "type");
-            valueBuilder.put(valuePlaceholder, AttributeValue.builder().s(type.toString()).build());
+            valueBuilder.put(valuePlaceholder, AttributeValue.builder()
+                    .s(type.toString())
+                    .build());
             idx++;
         }
 

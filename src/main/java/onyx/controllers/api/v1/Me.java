@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,12 +26,10 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.controllers.api.AbstractOnyxApiController;
 import onyx.entities.api.response.v1.MeResponse;
 import onyx.entities.authentication.Session;
@@ -48,14 +46,10 @@ import static curacao.annotations.Route.Method.GET;
 @Controller
 public final class Me extends AbstractOnyxApiController {
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public Me(
-            final OnyxConfig onyxConfig,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final OnyxConfig onyxConfig) {
         super(onyxConfig);
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/me$",
@@ -66,8 +60,7 @@ public final class Me extends AbstractOnyxApiController {
             throw new ApiUnauthorizedException("User not authenticated.");
         }
 
-        return MeResponse.Builder.fromSession(objectMapper_, session)
-                .build();
+        return new MeResponse(session.getUsername(), session.getType(), session.getExpiry());
     }
 
 }

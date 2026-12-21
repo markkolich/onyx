@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -46,9 +46,21 @@ public final class CostAnalyzerTest {
     private static final long ONE_GB = 1_073_741_824L;
 
     private static final List<StorageTier> MOCK_TIERS = ImmutableList.of(
-            new StorageTier.Builder().setName("t1").setDaysSinceLastAccess(0).setCostPerGbPerMonth(0.023D).build(),
-            new StorageTier.Builder().setName("t2").setDaysSinceLastAccess(30).setCostPerGbPerMonth(0.0125D).build(),
-            new StorageTier.Builder().setName("t3").setDaysSinceLastAccess(90).setCostPerGbPerMonth(0.004D).build());
+            new StorageTier.Builder()
+            .setName("t1")
+            .setDaysSinceLastAccess(0)
+            .setCostPerGbPerMonth(0.023D)
+            .build(),
+            new StorageTier.Builder()
+            .setName("t2")
+            .setDaysSinceLastAccess(30)
+            .setCostPerGbPerMonth(0.0125D)
+            .build(),
+            new StorageTier.Builder()
+            .setName("t3")
+            .setDaysSinceLastAccess(90)
+            .setCostPerGbPerMonth(0.004D)
+            .build());
 
     private final CostAnalyzer costAnalyzer_;
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,113 +26,28 @@
 
 package onyx.entities.api.request.v1.webauthn;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import onyx.entities.api.request.OnyxApiRequestEntity;
-
+import javax.annotation.Nullable;
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-@JsonDeserialize(builder = WebAuthnAuthenticationRequest.Builder.class)
-public interface WebAuthnAuthenticationRequest extends OnyxApiRequestEntity {
+/**
+ * A passkey login begun and not yet finished: signed into the {@code requestId} that
+ * {@code /api/v1/webauthn/login/begin} returns, and read back from it by
+ * {@code /api/v1/webauthn/login/finish} until it expires.
+ */
+public record WebAuthnAuthenticationRequest(
+        String id,
+        @Nullable String username,
+        String challenge,
+        String assertionRequestJson,
+        Instant expiry) {
 
-    @JsonProperty("id")
-    String getId();
-
-    @JsonProperty("username")
-    String getUsername();
-
-    @JsonProperty("challenge")
-    String getChallenge();
-
-    @JsonProperty("assertionRequestJson")
-    String getAssertionRequestJson();
-
-    @JsonProperty("expiry")
-    Instant getExpiry();
-
-    final class Builder {
-
-        private String id_;
-
-        private String username_;
-
-        private String challenge_;
-
-        private String assertionRequestJson_;
-
-        private Instant expiry_;
-
-        @JsonProperty("id")
-        public Builder setId(
-                final String id) {
-            id_ = id;
-            return this;
-        }
-
-        @JsonProperty("username")
-        public Builder setUsername(
-                final String username) {
-            username_ = username;
-            return this;
-        }
-
-        @JsonProperty("challenge")
-        public Builder setChallenge(
-                final String challenge) {
-            challenge_ = challenge;
-            return this;
-        }
-
-        @JsonProperty("assertionRequestJson")
-        public Builder setAssertionRequestJson(
-                final String assertionRequestJson) {
-            assertionRequestJson_ = assertionRequestJson;
-            return this;
-        }
-
-        @JsonProperty("expiry")
-        public Builder setExpiry(
-                final Instant expiry) {
-            expiry_ = expiry;
-            return this;
-        }
-
-        public WebAuthnAuthenticationRequest build() {
-            checkNotNull(id_, "WebAuthn authentication request ID cannot be null.");
-            checkNotNull(challenge_, "WebAuthn authentication request challenge cannot be null.");
-            checkNotNull(assertionRequestJson_, "WebAuthn authentication request assertion request cannot be null.");
-            checkNotNull(expiry_, "WebAuthn authentication request expiry cannot be null.");
-
-            return new WebAuthnAuthenticationRequest() {
-                @Override
-                public String getId() {
-                    return id_;
-                }
-
-                @Override
-                public String getUsername() {
-                    return username_;
-                }
-
-                @Override
-                public String getChallenge() {
-                    return challenge_;
-                }
-
-                @Override
-                public String getAssertionRequestJson() {
-                    return assertionRequestJson_;
-                }
-
-                @Override
-                public Instant getExpiry() {
-                    return expiry_;
-                }
-            };
-        }
-
+    public WebAuthnAuthenticationRequest {
+        checkNotNull(id, "WebAuthn authentication request ID cannot be null.");
+        checkNotNull(challenge, "WebAuthn authentication request challenge cannot be null.");
+        checkNotNull(assertionRequestJson, "WebAuthn authentication request assertion request cannot be null.");
+        checkNotNull(expiry, "WebAuthn authentication request expiry cannot be null.");
     }
 
 }

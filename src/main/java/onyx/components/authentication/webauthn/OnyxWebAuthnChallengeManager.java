@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -69,7 +69,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             final String serializedRequest = objectMapper_.writeValueAsString(request);
             return stringSigner_.sign(serializedRequest);
         } catch (final Exception e) {
-            LOG.warn("Failed to sign WebAuthn registration request: {}", request.getId(), e);
+            LOG.warn("Failed to sign WebAuthn registration request: {}", request.id(), e);
             return null;
         }
     }
@@ -92,8 +92,8 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
                     objectMapper_.readValue(requestString, WebAuthnRegistrationRequest.class);
 
             final Instant now = Instant.now();
-            if (now.isAfter(request.getExpiry())) {
-                LOG.debug("WebAuthn registration request expired: {}", request.getId());
+            if (now.isAfter(request.expiry())) {
+                LOG.debug("WebAuthn registration request expired: {}", request.id());
                 return null;
             }
 
@@ -115,7 +115,7 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
             final String serializedRequest = objectMapper_.writeValueAsString(request);
             return stringSigner_.sign(serializedRequest);
         } catch (final Exception e) {
-            LOG.warn("Failed to sign WebAuthn authentication request: {}", request.getId(), e);
+            LOG.warn("Failed to sign WebAuthn authentication request: {}", request.id(), e);
             return null;
         }
     }
@@ -138,8 +138,8 @@ public final class OnyxWebAuthnChallengeManager implements WebAuthnChallengeMana
                     objectMapper_.readValue(requestString, WebAuthnAuthenticationRequest.class);
 
             final Instant now = Instant.now();
-            if (now.isAfter(request.getExpiry())) {
-                LOG.debug("WebAuthn authentication request expired: {}", request.getId());
+            if (now.isAfter(request.expiry())) {
+                LOG.debug("WebAuthn authentication request expired: {}", request.id());
                 return null;
             }
 

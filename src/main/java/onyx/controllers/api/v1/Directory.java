@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,7 +26,6 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
@@ -34,7 +33,6 @@ import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.Query;
 import curacao.annotations.parameters.RequestBody;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.AssetManager;
 import onyx.components.storage.MetadataManager;
 import onyx.components.storage.ResourceManager;
@@ -45,6 +43,7 @@ import onyx.entities.api.response.v1.ResourceResponse;
 import onyx.entities.authentication.Session;
 import onyx.entities.storage.aws.dynamodb.Resource;
 import onyx.exceptions.api.*;
+import onyx.filters.JsonContentTypeFilter;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -57,6 +56,7 @@ import static curacao.annotations.Route.Method.DELETE;
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.POST;
 import static curacao.annotations.Route.Method.PUT;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toResourceResponse;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.PathUtils.splitNormalizedPathToElements;
 import static onyx.util.UserUtils.userIsNotOwner;
@@ -68,20 +68,16 @@ public final class Directory extends AbstractOnyxApiController {
     private final ResourceManager resourceManager_;
     private final MetadataManager metadataManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public Directory(
             final OnyxConfig onyxConfig,
             final AssetManager assetManager,
             final ResourceManager resourceManager,
-            final MetadataManager metadataManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final MetadataManager metadataManager) {
         super(onyxConfig);
         assetManager_ = assetManager;
         resourceManager_ = resourceManager;
         metadataManager_ = metadataManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -113,12 +109,12 @@ public final class Directory extends AbstractOnyxApiController {
             }
         }
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, directory, session)
-                .build();
+        return toResourceResponse(directory, session);
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = POST)
+            methods = POST,
+            filters = JsonContentTypeFilter.class)
     public ResourceResponse createDirectory(
             @Path("username") final String username,
             @Path("path") final String path,
@@ -156,7 +152,7 @@ public final class Directory extends AbstractOnyxApiController {
                             .setParent(elementParentPath)
                             .setDescription(StringUtils.EMPTY) // intentional
                             .setType(Resource.Type.DIRECTORY)
-                            .setVisibility(request.getVisibility())
+                            .setVisibility(request.visibility())
                             .setOwner(session.getUsername())
                             .setCreatedAt(Instant.now()) // now
                             .build();
@@ -184,17 +180,16 @@ public final class Directory extends AbstractOnyxApiController {
         final Resource newDirectory = new Resource.Builder()
                 .setPath(normalizedPath)
                 .setParent(parent.getPath())
-                .setDescription(StringUtils.trimToEmpty(request.getDescription()))
+                .setDescription(StringUtils.trimToEmpty(request.description()))
                 .setType(Resource.Type.DIRECTORY)
-                .setVisibility(request.getVisibility())
+                .setVisibility(request.visibility())
                 .setOwner(session.getUsername())
                 .setCreatedAt(Instant.now()) // now
                 .build();
 
         resourceManager_.createResource(newDirectory);
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, newDirectory, session)
-                .build();
+        return toResourceResponse(newDirectory, session);
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)$",
@@ -206,7 +201,8 @@ public final class Directory extends AbstractOnyxApiController {
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)$",
-            methods = PUT)
+            methods = PUT,
+            filters = JsonContentTypeFilter.class)
     public ResourceResponse updateHomeDirectory(
             @Path("username") final String username,
             @RequestBody final UpdateDirectoryRequest request,
@@ -215,7 +211,8 @@ public final class Directory extends AbstractOnyxApiController {
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = PUT)
+            methods = PUT,
+            filters = JsonContentTypeFilter.class)
     public ResourceResponse updateDirectory(
             @Path("username") final String username,
             @Path("path") final String path,
@@ -240,25 +237,24 @@ public final class Directory extends AbstractOnyxApiController {
                     + normalizedPath);
         }
 
-        final String description = request.getDescription();
+        final String description = request.description();
         if (description != null) {
             directory.setDescription(StringUtils.trimToEmpty(description));
         }
 
-        final Resource.Visibility visibility = request.getVisibility();
+        final Resource.Visibility visibility = request.visibility();
         if (visibility != null) {
             directory.setVisibility(visibility);
         }
 
-        final Boolean favorite = request.getFavorite();
+        final Boolean favorite = request.favorite();
         if (favorite != null) {
             directory.setFavorite(favorite);
         }
 
         resourceManager_.updateResource(directory);
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, directory, session)
-                .build();
+        return toResourceResponse(directory, session);
     }
 
     @Route(value = "^/api/v1/directory/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -308,8 +304,7 @@ public final class Directory extends AbstractOnyxApiController {
         // disposable/regenerable, not precious user content.
         metadataManager_.deleteAllMetadataForResourceAsync(directory);
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, directory, session)
-                .build();
+        return toResourceResponse(directory, session);
     }
 
 }

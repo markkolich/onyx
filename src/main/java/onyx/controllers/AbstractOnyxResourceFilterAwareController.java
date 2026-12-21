@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -70,7 +70,8 @@ public abstract class AbstractOnyxResourceFilterAwareController extends Abstract
                 .filter(resourceFilter_)
                 .collect(ImmutableList.toImmutableList());
 
-        return new DirectoryListing.Builder(filtered).build();
+        return new DirectoryListing.Builder(filtered)
+                .build();
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,34 +26,12 @@
 
 package onyx.entities.api.request.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import onyx.entities.api.request.OnyxApiRequestEntity;
-
 import javax.annotation.Nullable;
 
-@JsonDeserialize(builder = CreateApiKeyRequest.Builder.class)
-public interface CreateApiKeyRequest extends OnyxApiRequestEntity {
-
-    @Nullable
-    @JsonProperty("description")
-    String getDescription();
-
-    final class Builder {
-
-        private String description_;
-
-        @JsonProperty("description")
-        public Builder setDescription(
-                final String description) {
-            description_ = description;
-            return this;
-        }
-
-        public CreateApiKeyRequest build() {
-            return () -> description_;
-        }
-
-    }
+/**
+ * Body of {@code POST /api/v1/apikey}.
+ */
+public record CreateApiKeyRequest(
+        @Nullable String description) {
 
 }

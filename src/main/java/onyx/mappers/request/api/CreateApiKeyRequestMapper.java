@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -24,8 +24,21 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package onyx.entities.api.request;
+package onyx.mappers.request.api;
 
-public interface OnyxApiRequestEntity {
+import curacao.annotations.Injectable;
+import curacao.annotations.Mapper;
+import onyx.components.jackson.OnyxJacksonObjectMapper;
+import onyx.entities.api.request.v1.CreateApiKeyRequest;
+
+@Mapper
+public final class CreateApiKeyRequestMapper
+        extends AbstractApiRequestBodyMapper<CreateApiKeyRequest> {
+
+    @Injectable
+    public CreateApiKeyRequestMapper(
+            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+        super(CreateApiKeyRequest.class, onyxJacksonObjectMapper.getObjectMapper());
+    }
 
 }

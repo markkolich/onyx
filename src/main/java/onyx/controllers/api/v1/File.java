@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,19 +26,16 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.net.HttpHeaders;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.Query;
 import curacao.annotations.parameters.RequestBody;
-import curacao.core.servlet.HttpResponse;
+import curacao.entities.ResponseEntity;
 import onyx.components.config.OnyxConfig;
 import onyx.components.config.aws.AwsConfig;
 import onyx.components.config.cache.LocalCacheConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.AssetManager;
 import onyx.components.storage.CacheManager;
 import onyx.components.storage.MetadataManager;
@@ -52,6 +49,7 @@ import onyx.entities.api.response.v1.UploadFileResponse;
 import onyx.entities.authentication.Session;
 import onyx.entities.storage.aws.dynamodb.Resource;
 import onyx.exceptions.api.*;
+import onyx.filters.JsonContentTypeFilter;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -60,10 +58,13 @@ import org.slf4j.LoggerFactory;
 
 import java.net.URL;
 
+import static com.google.common.net.HttpHeaders.LOCATION;
 import static curacao.annotations.Route.Method.DELETE;
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.POST;
 import static curacao.annotations.Route.Method.PUT;
+import static curacao.core.servlet.HttpStatus.SC_CREATED;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toResourceResponse;
 import static onyx.util.FileUtils.humanReadableByteCountBin;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.userIsNotOwner;
@@ -75,8 +76,6 @@ public final class File extends AbstractOnyxFileApiController {
 
     private final AwsConfig awsConfig_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public File(
             final OnyxConfig onyxConfig,
@@ -87,12 +86,10 @@ public final class File extends AbstractOnyxFileApiController {
             final MetadataManager metadataManager,
             final CacheManager cacheManager,
             final CostAnalyzer costAnalyzer,
-            final UploadFilter uploadFilter,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final UploadFilter uploadFilter) {
         super(onyxConfig, localCacheConfig, assetManager, cacheManager, resourceManager, metadataManager,
                 costAnalyzer, uploadFilter);
         awsConfig_ = awsConfig;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/file/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -123,19 +120,18 @@ public final class File extends AbstractOnyxFileApiController {
             }
         }
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, file, session)
-                .build();
+        return toResourceResponse(file, session);
     }
 
     @Route(value = "^/api/v1/file/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = POST)
-    public UploadFileResponse uploadFile(
+            methods = POST,
+            filters = JsonContentTypeFilter.class)
+    public ResponseEntity<UploadFileResponse> uploadFile(
             @Path("username") final String username,
             @Path("path") final String path,
             @Query("recursive") final Boolean recursive,
             @Query("overwrite") final Boolean overwrite,
             @RequestBody final UploadFileRequest request,
-            final HttpResponse response,
             final Session session) {
         if (session == null) {
             throw new ApiUnauthorizedException("User not authenticated.");
@@ -146,7 +142,7 @@ public final class File extends AbstractOnyxFileApiController {
         final String normalizedPath = normalizePath(username, path);
         checkAndHandleFilteredUpload(normalizedPath);
 
-        final long uploadRequestSize = request.getSize();
+        final long uploadRequestSize = request.size();
         final long maxUploadRequestSize = awsConfig_.getAwsS3MaxUploadFileSize();
         if (uploadRequestSize > maxUploadRequestSize) {
             LOG.warn("File upload size exceeds allowed maximum: {}-bytes > {}-bytes ({}): {}",
@@ -169,21 +165,21 @@ public final class File extends AbstractOnyxFileApiController {
         resourceManager_.createResource(newFile);
 
         final URL presignedUploadUrl = assetManager_.getPresignedUploadUrlForResource(newFile);
-        final String presignedUploadUrlString = presignedUploadUrl.toString();
 
-        // The Location response header only provides a meaning when served with a
-        // 3xx (redirection) or 201 (created) status response. In our case, the Location
-        // header represents the location of the newly created resource - the presigned
-        // URL of the asset as it exists on S3.
-        response.addHeader(HttpHeaders.LOCATION, presignedUploadUrlString);
+        // Location only has a meaning on a 3xx (redirection) or 201 (created) response. Here it is the location
+        // of the newly created resource: the presigned URL of the asset as it will exist on S3.
+        final String location = presignedUploadUrl.toString();
 
-        return new UploadFileResponse.Builder(objectMapper_)
-                .setPresignedUploadUrl(presignedUploadUrlString)
-                .build();
+        final UploadFileResponse created = new UploadFileResponse(location);
+
+        return ResponseEntity.status(SC_CREATED)
+                .header(LOCATION, location)
+                .body(created);
     }
 
     @Route(value = "^/api/v1/file/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
-            methods = PUT)
+            methods = PUT,
+            filters = JsonContentTypeFilter.class)
     public ResourceResponse updateFile(
             @Path("username") final String username,
             @Path("path") final String path,
@@ -208,17 +204,17 @@ public final class File extends AbstractOnyxFileApiController {
                     + normalizedPath);
         }
 
-        final String description = request.getDescription();
+        final String description = request.description();
         if (description != null) {
             file.setDescription(StringUtils.trimToEmpty(description));
         }
 
-        final Resource.Visibility visibility = request.getVisibility();
+        final Resource.Visibility visibility = request.visibility();
         if (visibility != null) {
             file.setVisibility(visibility);
         }
 
-        final Boolean favorite = request.getFavorite();
+        final Boolean favorite = request.favorite();
         if (favorite != null) {
             file.setFavorite(favorite);
 
@@ -237,8 +233,7 @@ public final class File extends AbstractOnyxFileApiController {
 
         resourceManager_.updateResource(file);
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, file, session)
-                .build();
+        return toResourceResponse(file, session);
     }
 
     @Route(value = "^/api/v1/file/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -292,8 +287,7 @@ public final class File extends AbstractOnyxFileApiController {
         // since metadata is disposable/regenerable, not precious user content.
         metadataManager_.deleteAllMetadataForResourceAsync(file);
 
-        return ResourceResponse.Builder.fromResource(objectMapper_, file, session)
-                .build();
+        return toResourceResponse(file, session);
     }
 
 }

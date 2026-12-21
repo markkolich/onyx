@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -40,7 +40,7 @@ public class OnyxApiException extends CuracaoException.WithStatus {
     public OnyxApiException(
             final int status,
             final String message) {
-        this(status, message, null);
+        super(status, message);
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,7 +26,6 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
@@ -35,9 +34,9 @@ import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.Query;
 import curacao.core.servlet.AsyncContext;
 import curacao.core.servlet.HttpResponse;
+import curacao.entities.ResponseEntity;
 import curacao.entities.empty.StatusCodeOnlyCuracaoEntity;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.MetadataManager;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.api.AbstractOnyxApiController;
@@ -59,6 +58,7 @@ import java.util.List;
 import static curacao.annotations.Route.Method.DELETE;
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.PUT;
+import static curacao.core.servlet.HttpStatus.SC_CREATED;
 import static onyx.util.PathUtils.SLASH_STRING;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.userIsNotOwner;
@@ -69,18 +69,14 @@ public final class Metadata extends AbstractOnyxApiController {
     private final ResourceManager resourceManager_;
     private final MetadataManager metadataManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public Metadata(
             final OnyxConfig onyxConfig,
             final ResourceManager resourceManager,
-            final MetadataManager metadataManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final MetadataManager metadataManager) {
         super(onyxConfig);
         resourceManager_ = resourceManager;
         metadataManager_ = metadataManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/metadata/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -101,12 +97,10 @@ public final class Metadata extends AbstractOnyxApiController {
         final List<ResourceMetadata> metadata = metadataManager_.listMetadataForResource(file, type);
 
         final List<ResourceMetadataResponse> items = metadata.stream()
-                .map(m -> ResourceMetadataResponse.Builder.fromResourceMetadata(objectMapper_, m).build())
+                .map(m -> new ResourceMetadataResponse(m.getKey()))
                 .collect(ImmutableList.toImmutableList());
 
-        return new ResourceMetadataListResponse.Builder(objectMapper_)
-                .setItems(items)
-                .build();
+        return new ResourceMetadataListResponse(items);
     }
 
     @Route(value = "^/api/v1/metadata-download/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
@@ -137,7 +131,7 @@ public final class Metadata extends AbstractOnyxApiController {
 
     @Route(value = "^/api/v1/metadata/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
             methods = PUT)
-    public ResourceMetadataUploadResponse putMetadata(
+    public ResponseEntity<ResourceMetadataUploadResponse> putMetadata(
             @Path("username") final String username,
             @Path("path") final String path,
             @Query("key") final String key,
@@ -171,10 +165,10 @@ public final class Metadata extends AbstractOnyxApiController {
         // only, not about where the bytes land.
         final String normalizedKey = StringUtils.strip(key, SLASH_STRING);
 
-        return new ResourceMetadataUploadResponse.Builder(objectMapper_)
-                .setKey(normalizedKey)
-                .setPresignedUploadUrl(presignedUploadUrl.toString())
-                .build();
+        final ResourceMetadataUploadResponse created =
+                new ResourceMetadataUploadResponse(normalizedKey, presignedUploadUrl.toString());
+
+        return ResponseEntity.status(SC_CREATED).body(created);
     }
 
     @Route(value = "^/api/v1/metadata/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",

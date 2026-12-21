@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,59 +26,15 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
-import onyx.entities.storage.metadata.ResourceMetadata;
+import onyx.entities.api.response.ApiResponse;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface ResourceMetadataResponse extends OnyxApiResponseEntity {
+public record ResourceMetadataResponse(
+        String key) implements ApiResponse {
 
-    @JsonProperty("key")
-    String getKey();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String key_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setKey(
-                final String key) {
-            key_ = key;
-            return this;
-        }
-
-        public ResourceMetadataResponse build() {
-            checkNotNull(key_, "Key cannot be null.");
-
-            return new ResourceMetadataResponse() {
-                @Override
-                public String getKey() {
-                    return key_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
-        public static ResourceMetadataResponse.Builder fromResourceMetadata(
-                final ObjectMapper objectMapper,
-                final ResourceMetadata metadata) {
-            checkNotNull(objectMapper, "Object mapper cannot be null.");
-            checkNotNull(metadata, "Resource metadata cannot be null.");
-
-            return new ResourceMetadataResponse.Builder(objectMapper)
-                    .setKey(metadata.getKey());
-        }
-
+    public ResourceMetadataResponse {
+        checkNotNull(key, "Key cannot be null.");
     }
 
 }

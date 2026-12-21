@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,50 +26,9 @@
 
 package onyx.entities.api.response.v1.webauthn;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
-public interface WebAuthnRegisterFinishResponse extends OnyxApiResponseEntity {
-
-    @JsonProperty("success")
-    boolean isSuccess();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private Boolean success_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setSuccess(
-                final boolean success) {
-            success_ = success;
-            return this;
-        }
-
-        public WebAuthnRegisterFinishResponse build() {
-            checkNotNull(success_, "Success cannot be null.");
-
-            return new WebAuthnRegisterFinishResponse() {
-                @Override
-                public boolean isSuccess() {
-                    return success_;
-                }
-
-                @JsonIgnore
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
-    }
+public record WebAuthnRegisterFinishResponse(
+        boolean success) implements ApiResponse {
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -163,15 +163,13 @@ public final class WebAuthn extends AbstractOnyxApiController {
                 webAuthnConfig_.getChallengeTimeout(TimeUnit.SECONDS);
         final Instant expiry = Instant.now().plusSeconds(challengeTimeoutInSeconds);
 
-        final WebAuthnRegistrationRequest registrationRequest =
-                new WebAuthnRegistrationRequest.Builder()
-                .setId(UUID.randomUUID().toString())
-                .setUsername(username)
-                .setChallenge(challenge.getBase64Url())
-                .setUserHandle(userHandle.getBase64Url())
-                .setCreationOptionsJson(creationOptions.toJson())
-                .setExpiry(expiry)
-                .build();
+        final WebAuthnRegistrationRequest registrationRequest = new WebAuthnRegistrationRequest(
+                UUID.randomUUID().toString(),
+                username,
+                challenge.getBase64Url(),
+                userHandle.getBase64Url(),
+                creationOptions.toJson(),
+                expiry);
 
         final String signedRequest = challengeManager_.signRegistrationRequest(registrationRequest);
         if (signedRequest == null) {
@@ -182,10 +180,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
         final JsonNode creationOptionsNode = objectMapper_.readTree(creationOptionsJson)
                 .get(PUBLIC_KEY);
 
-        return new WebAuthnRegisterBeginResponse.Builder(objectMapper_)
-                .setRequestId(signedRequest)
-                .setPublicKeyCredentialCreationOptions(creationOptionsNode)
-                .build();
+        return new WebAuthnRegisterBeginResponse(signedRequest, creationOptionsNode);
     }
 
     @Route(value = "^/api/v1/webauthn/register/finish$",
@@ -210,14 +205,14 @@ public final class WebAuthn extends AbstractOnyxApiController {
             throw new ApiBadRequestException("Invalid or expired registration request.");
         }
 
-        if (!session.getUsername().equals(registrationRequest.getUsername())) {
+        if (!session.getUsername().equals(registrationRequest.username())) {
             throw new ApiForbiddenException("Session username does not match registration request.");
         }
 
-        final ByteArray userHandle = ByteArray.fromBase64Url(registrationRequest.getUserHandle());
+        final ByteArray userHandle = ByteArray.fromBase64Url(registrationRequest.userHandle());
 
         final PublicKeyCredentialCreationOptions creationOptions =
-                PublicKeyCredentialCreationOptions.fromJson(registrationRequest.getCreationOptionsJson());
+                PublicKeyCredentialCreationOptions.fromJson(registrationRequest.creationOptionsJson());
 
         final PublicKeyCredential<AuthenticatorAttestationResponse, ClientRegistrationExtensionOutputs> pkc =
                 PublicKeyCredential.parseRegistrationResponseJson(credentialJson);
@@ -240,9 +235,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
 
             webAuthnCredentialRepository_.addCredential(session.getUsername(), registeredCredential);
 
-            return new WebAuthnRegisterFinishResponse.Builder(objectMapper_)
-                    .setSuccess(true)
-                    .build();
+            return new WebAuthnRegisterFinishResponse(true);
         } catch (final Exception e) {
             LOG.warn("WebAuthn registration failed for user: {}", session.getUsername(), e);
             throw new ApiBadRequestException("WebAuthn registration verification failed.");
@@ -273,13 +266,12 @@ public final class WebAuthn extends AbstractOnyxApiController {
         final ByteArray challenge =
                 assertionRequest.getPublicKeyCredentialRequestOptions().getChallenge();
 
-        final WebAuthnAuthenticationRequest authenticationRequest =
-                new WebAuthnAuthenticationRequest.Builder()
-                .setId(UUID.randomUUID().toString())
-                .setChallenge(challenge.getBase64Url())
-                .setAssertionRequestJson(assertionRequest.toJson())
-                .setExpiry(expiry)
-                .build();
+        final WebAuthnAuthenticationRequest authenticationRequest = new WebAuthnAuthenticationRequest(
+                UUID.randomUUID().toString(),
+                null,
+                challenge.getBase64Url(),
+                assertionRequest.toJson(),
+                expiry);
 
         final String signedRequest =
                 challengeManager_.signAuthenticationRequest(authenticationRequest);
@@ -291,10 +283,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
         final JsonNode assertionOptionsNode = objectMapper_.readTree(assertionRequestJson)
                 .get(PUBLIC_KEY);
 
-        return new WebAuthnLoginBeginResponse.Builder(objectMapper_)
-                .setRequestId(signedRequest)
-                .setPublicKeyCredentialRequestOptions(assertionOptionsNode)
-                .build();
+        return new WebAuthnLoginBeginResponse(signedRequest, assertionOptionsNode);
     }
 
     @Route(value = "^/api/v1/webauthn/login/finish$",
@@ -319,7 +308,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
         }
 
         final AssertionRequest assertionRequest =
-                AssertionRequest.fromJson(authenticationRequest.getAssertionRequestJson());
+                AssertionRequest.fromJson(authenticationRequest.assertionRequestJson());
 
         final PublicKeyCredential<AuthenticatorAssertionResponse, ClientAssertionExtensionOutputs> pkc =
                 PublicKeyCredential.parseAssertionResponseJson(credentialJson);
@@ -347,10 +336,7 @@ public final class WebAuthn extends AbstractOnyxApiController {
             final String redirectUrl = sessionManager_.processLogin(
                     session, returnToCookie, response);
 
-            return new WebAuthnLoginFinishResponse.Builder(objectMapper_)
-                    .setSuccess(true)
-                    .setRedirectUrl(redirectUrl)
-                    .build();
+            return new WebAuthnLoginFinishResponse(true, redirectUrl);
         } catch (final Exception e) {
             LOG.warn("WebAuthn authentication failed.", e);
             throw new ApiBadRequestException("WebAuthn authentication verification failed.");

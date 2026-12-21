@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,132 +26,28 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static curacao.core.servlet.HttpStatus.SC_CREATED;
 
-public interface InitiateMultipartUploadResponse extends OnyxApiResponseEntity {
+public record InitiateMultipartUploadResponse(
+        String uploadId,
+        long partSize,
+        List<Part> parts) implements ApiResponse {
 
-    @JsonProperty("uploadId")
-    String getUploadId();
-
-    @JsonProperty("partSize")
-    long getPartSize();
-
-    @JsonProperty("parts")
-    List<Part> getParts();
-
-    @JsonIgnore
-    @Override
-    default int getStatus() {
-        return SC_CREATED;
+    public InitiateMultipartUploadResponse {
+        checkNotNull(uploadId, "Upload ID cannot be null.");
+        checkNotNull(parts, "Parts cannot be null.");
     }
 
-    interface Part {
+    public record Part(
+            int partNumber,
+            String presignedUrl) {
 
-        @JsonProperty("partNumber")
-        int getPartNumber();
-
-        @JsonProperty("presignedUrl")
-        String getPresignedUrl();
-
-        final class Builder {
-
-            private int partNumber_;
-            private String presignedUrl_;
-
-            public Builder setPartNumber(
-                    final int partNumber) {
-                partNumber_ = partNumber;
-                return this;
-            }
-
-            public Builder setPresignedUrl(
-                    final String presignedUrl) {
-                presignedUrl_ = presignedUrl;
-                return this;
-            }
-
-            public Part build() {
-                checkNotNull(presignedUrl_, "Presigned URL cannot be null.");
-
-                return new Part() {
-                    @Override
-                    public int getPartNumber() {
-                        return partNumber_;
-                    }
-
-                    @Override
-                    public String getPresignedUrl() {
-                        return presignedUrl_;
-                    }
-                };
-            }
-
-        }
-
-    }
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String uploadId_;
-        private long partSize_;
-        private List<Part> parts_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setUploadId(
-                final String uploadId) {
-            uploadId_ = uploadId;
-            return this;
-        }
-
-        public Builder setPartSize(
-                final long partSize) {
-            partSize_ = partSize;
-            return this;
-        }
-
-        public Builder setParts(
-                final List<Part> parts) {
-            parts_ = parts;
-            return this;
-        }
-
-        public InitiateMultipartUploadResponse build() {
-            checkNotNull(uploadId_, "Upload ID cannot be null.");
-            checkNotNull(parts_, "Parts cannot be null.");
-
-            return new InitiateMultipartUploadResponse() {
-                @Override
-                public String getUploadId() {
-                    return uploadId_;
-                }
-
-                @Override
-                public long getPartSize() {
-                    return partSize_;
-                }
-
-                @Override
-                public List<Part> getParts() {
-                    return parts_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
+        public Part {
+            checkNotNull(presignedUrl, "Presigned URL cannot be null.");
         }
 
     }

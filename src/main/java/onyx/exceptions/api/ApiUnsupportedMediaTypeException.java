@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -24,12 +24,15 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package onyx.mappers.response.api;
+package onyx.exceptions.api;
 
-import curacao.mappers.response.AbstractControllerReturnTypeMapper;
-import onyx.exceptions.api.OnyxApiException;
+import static curacao.core.servlet.HttpStatus.SC_UNSUPPORTED_MEDIA_TYPE;
 
-public abstract class AbstractOnyxApiExceptionResponseMapper<T extends OnyxApiException>
-        extends AbstractControllerReturnTypeMapper<T> {
+public final class ApiUnsupportedMediaTypeException extends OnyxApiException {
+
+    public ApiUnsupportedMediaTypeException(
+            final String message) {
+        super(SC_UNSUPPORTED_MEDIA_TYPE, message);
+    }
 
 }

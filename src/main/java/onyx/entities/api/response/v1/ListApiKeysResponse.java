@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,50 +26,17 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface ListApiKeysResponse extends OnyxApiResponseEntity {
+public record ListApiKeysResponse(
+        List<ApiKeyResponse> keys) implements ApiResponse {
 
-    @JsonProperty("keys")
-    List<ApiKeyResponse> getKeys();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private List<ApiKeyResponse> keys_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setKeys(
-                final List<ApiKeyResponse> keys) {
-            keys_ = keys;
-            return this;
-        }
-
-        public ListApiKeysResponse build() {
-            checkNotNull(keys_, "Keys cannot be null.");
-
-            return new ListApiKeysResponse() {
-                @Override
-                public List<ApiKeyResponse> getKeys() {
-                    return keys_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public ListApiKeysResponse {
+        checkNotNull(keys, "Keys cannot be null.");
     }
 
 }

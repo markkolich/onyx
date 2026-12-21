@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,56 +26,15 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static curacao.core.servlet.HttpStatus.SC_CREATED;
 
-public interface CreateShortLinkResponse extends OnyxApiResponseEntity {
+public record CreateShortLinkResponse(
+        String shortLinkUrl) implements ApiResponse {
 
-    @JsonProperty("shortLinkUrl")
-    String getShortLinkUrl();
-
-    @JsonIgnore
-    @Override
-    default int getStatus() {
-        return SC_CREATED;
-    }
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String shortLinkUrl_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setShortLinkUrl(
-                final String shortLinkUrl) {
-            shortLinkUrl_ = shortLinkUrl;
-            return this;
-        }
-
-        public CreateShortLinkResponse build() {
-            checkNotNull(shortLinkUrl_, "Short link URL cannot be null.");
-
-            return new CreateShortLinkResponse() {
-                @Override
-                public String getShortLinkUrl() {
-                    return shortLinkUrl_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public CreateShortLinkResponse {
+        checkNotNull(shortLinkUrl, "Short link URL cannot be null.");
     }
 
 }

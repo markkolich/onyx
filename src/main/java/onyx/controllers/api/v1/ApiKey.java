@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,17 +26,16 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import curacao.annotations.parameters.RequestBody;
+import curacao.entities.ResponseEntity;
 import curacao.entities.empty.StatusCodeOnlyCuracaoEntity;
 import onyx.components.authentication.api.ApiKeyManager;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.controllers.api.AbstractOnyxApiController;
 import onyx.entities.api.request.v1.CreateApiKeyRequest;
 import onyx.entities.api.response.v1.ApiKeyResponse;
@@ -46,6 +45,7 @@ import onyx.entities.authentication.ApiKeyCredential;
 import onyx.entities.authentication.Session;
 import onyx.exceptions.api.ApiNotFoundException;
 import onyx.exceptions.api.ApiUnauthorizedException;
+import onyx.filters.JsonContentTypeFilter;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.List;
@@ -53,27 +53,25 @@ import java.util.List;
 import static curacao.annotations.Route.Method.DELETE;
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.POST;
+import static curacao.core.servlet.HttpStatus.SC_CREATED;
 
 @Controller
 public final class ApiKey extends AbstractOnyxApiController {
 
     private final ApiKeyManager apiKeyManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public ApiKey(
             final OnyxConfig onyxConfig,
-            final ApiKeyManager apiKeyManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final ApiKeyManager apiKeyManager) {
         super(onyxConfig);
         apiKeyManager_ = apiKeyManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/apikey$",
-            methods = POST)
-    public CreateApiKeyResponse createApiKey(
+            methods = POST,
+            filters = JsonContentTypeFilter.class)
+    public ResponseEntity<CreateApiKeyResponse> createApiKey(
             @RequestBody final CreateApiKeyRequest request,
             final Session session) {
         if (session == null) {
@@ -83,15 +81,13 @@ public final class ApiKey extends AbstractOnyxApiController {
         final String username = session.getUsername();
 
         final Pair<String, ApiKeyCredential> result =
-                apiKeyManager_.createApiKeyForUsername(username, request.getDescription());
+                apiKeyManager_.createApiKeyForUsername(username, request.description());
         final ApiKeyCredential credential = result.getRight();
 
-        return new CreateApiKeyResponse.Builder(objectMapper_)
-                .setApiKey(result.getLeft())
-                .setKeyHash(credential.getKeyHash())
-                .setDescription(credential.getDescription())
-                .setCreatedAt(credential.getCreatedAt())
-                .build();
+        final CreateApiKeyResponse created = new CreateApiKeyResponse(result.getLeft(), credential.getKeyHash(),
+                credential.getDescription(), credential.getCreatedAt());
+
+        return ResponseEntity.status(SC_CREATED).body(created);
     }
 
     @Route(value = "^/api/v1/apikey$",
@@ -105,12 +101,10 @@ public final class ApiKey extends AbstractOnyxApiController {
         final List<ApiKeyCredential> credentials = apiKeyManager_.getApiKeysForUsername(session.getUsername());
 
         final List<ApiKeyResponse> keys = credentials.stream()
-                .map(credential -> ApiKeyResponse.Builder.fromCredential(objectMapper_, credential).build())
+                .map(c -> new ApiKeyResponse(c.getKeyHash(), c.getDescription(), c.getCreatedAt()))
                 .collect(ImmutableList.toImmutableList());
 
-        return new ListApiKeysResponse.Builder(objectMapper_)
-                .setKeys(keys)
-                .build();
+        return new ListApiKeysResponse(keys);
     }
 
     @Route(value = "^/api/v1/apikey/(?<keyHash>[a-f0-9]{64})$",

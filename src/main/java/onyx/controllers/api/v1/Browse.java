@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,18 +26,17 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.api.AbstractOnyxApiController;
 import onyx.entities.api.response.v1.BrowseResponse;
 import onyx.entities.api.response.v1.HomeResponse;
+import onyx.entities.api.response.v1.MetadataResponse;
 import onyx.entities.api.response.v1.ResourceResponse;
 import onyx.entities.authentication.Session;
 import onyx.entities.storage.aws.dynamodb.Resource;
@@ -48,6 +47,8 @@ import java.util.List;
 import java.util.Set;
 
 import static curacao.annotations.Route.Method.GET;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toMetadataResponse;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toResourceResponse;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.getVisibilityForResourceAndSession;
 import static onyx.util.UserUtils.userIsNotOwner;
@@ -57,16 +58,12 @@ public final class Browse extends AbstractOnyxApiController {
 
     private final ResourceManager resourceManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public Browse(
             final OnyxConfig onyxConfig,
-            final ResourceManager resourceManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final ResourceManager resourceManager) {
         super(onyxConfig);
         resourceManager_ = resourceManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/browse$",
@@ -76,13 +73,10 @@ public final class Browse extends AbstractOnyxApiController {
         final List<Resource> listing = resourceManager_.listHomeDirectories();
 
         final List<ResourceResponse> children = listing.stream()
-                .map(c -> ResourceResponse.Builder.fromResource(objectMapper_, c, session).build())
+                .map(c -> toResourceResponse(c, session))
                 .collect(ImmutableList.toImmutableList());
 
-        return HomeResponse.Builder.fromResource(objectMapper_)
-                .setPath(ResourceManager.ROOT_PATH)
-                .setChildren(children)
-                .build();
+        return new HomeResponse(ResourceManager.ROOT_PATH, children);
     }
 
     @Route(value = "^/api/v1/browse/(?<username>[a-zA-Z0-9]+)$",
@@ -130,12 +124,13 @@ public final class Browse extends AbstractOnyxApiController {
                 visibility,
                 null);
         final List<ResourceResponse> children = listing.stream()
-                .map(c -> ResourceResponse.Builder.fromResource(objectMapper_, c, session).build())
+                .map(c -> toResourceResponse(c, session))
                 .collect(ImmutableList.toImmutableList());
 
-        return BrowseResponse.Builder.fromResource(objectMapper_, resource, session)
-                .setChildren(children)
-                .build();
+        final MetadataResponse metadata = toMetadataResponse(resource, session);
+
+        return new BrowseResponse(resource.getPath(), resource.getParent(), resource.getHtmlName(), metadata,
+                children);
     }
 
 }

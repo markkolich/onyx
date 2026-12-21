@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,81 +26,13 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
-public interface ApiErrorResponse extends OnyxApiResponseEntity {
+import javax.annotation.Nullable;
 
-    @JsonProperty("statusCode")
-    int getStatusCode();
-
-    @JsonIgnore
-    @Override
-    default int getStatus() {
-        return getStatusCode();
-    }
-
-    @JsonProperty("message")
-    String getMessage();
-
-    @JsonProperty("stackTrace")
-    String getStackTrace();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private int statusCode_;
-        private String message_;
-        private String stackTrace_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setStatusCode(
-                final int statusCode) {
-            statusCode_ = statusCode;
-            return this;
-        }
-
-        public Builder setMessage(
-                final String message) {
-            message_ = message;
-            return this;
-        }
-
-        public Builder setStackTrace(
-                final String stackTrace) {
-            stackTrace_ = stackTrace;
-            return this;
-        }
-
-        public ApiErrorResponse build() {
-            return new ApiErrorResponse() {
-                @Override
-                public int getStatusCode() {
-                    return statusCode_;
-                }
-
-                @Override
-                public String getMessage() {
-                    return message_;
-                }
-
-                @Override
-                public String getStackTrace() {
-                    return stackTrace_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
-    }
+public record ApiErrorResponse(
+        int statusCode,
+        @Nullable String message,
+        @Nullable String stackTrace) implements ApiResponse {
 
 }

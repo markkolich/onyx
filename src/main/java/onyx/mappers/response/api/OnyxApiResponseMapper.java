@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -24,21 +24,25 @@
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package onyx.mappers.request.api;
+package onyx.mappers.response.api;
 
 import curacao.annotations.Injectable;
 import curacao.annotations.Mapper;
+import curacao.jackson.mappers.AbstractJacksonReturnTypeMapper;
 import onyx.components.jackson.OnyxJacksonObjectMapper;
-import onyx.entities.api.request.v1.UpdateDirectoryRequest;
+import onyx.entities.api.response.ApiResponse;
 
+/**
+ * Writes the plain data an API controller returns as JSON, with a 200.
+ */
 @Mapper
-public final class UpdateDirectoryRequestArgumentRequestMapper
-        extends AbstractApiArgumentRequestMapper<UpdateDirectoryRequest> {
+public final class OnyxApiResponseMapper
+        extends AbstractJacksonReturnTypeMapper<ApiResponse> {
 
     @Injectable
-    public UpdateDirectoryRequestArgumentRequestMapper(
+    public OnyxApiResponseMapper(
             final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
-        super(UpdateDirectoryRequest.class, onyxJacksonObjectMapper.getObjectMapper());
+        super(onyxJacksonObjectMapper.getObjectMapper());
     }
 
 }

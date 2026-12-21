@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -130,7 +130,9 @@ public final class LocalCacheAwareResourceServletTest {
     @Test
     public void servesARangeOfAStaticFileTest() throws Exception {
         final HttpResponse<String> response = CLIENT.send(
-                HttpRequest.newBuilder(uri("/static/css/app.css")).header("Range", "bytes=0-6").build(),
+                HttpRequest.newBuilder(uri("/static/css/app.css"))
+                .header("Range", "bytes=0-6")
+                .build(),
                 HttpResponse.BodyHandlers.ofString());
 
         assertEquals(206, response.statusCode());
@@ -164,8 +166,10 @@ public final class LocalCacheAwareResourceServletTest {
 
     private static HttpResponse<String> get(
             final String path) throws Exception {
-        return CLIENT.send(HttpRequest.newBuilder(uri(path)).build(),
-                HttpResponse.BodyHandlers.ofString());
+        final HttpRequest request = HttpRequest.newBuilder(uri(path))
+                .build();
+
+        return CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static URI uri(

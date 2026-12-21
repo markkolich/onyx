@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,50 +26,17 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
+import onyx.entities.api.response.ApiResponse;
 
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface ResourceMetadataListResponse extends OnyxApiResponseEntity {
+public record ResourceMetadataListResponse(
+        List<ResourceMetadataResponse> items) implements ApiResponse {
 
-    @JsonProperty("items")
-    List<ResourceMetadataResponse> getItems();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private List<ResourceMetadataResponse> items_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setItems(
-                final List<ResourceMetadataResponse> items) {
-            items_ = items;
-            return this;
-        }
-
-        public ResourceMetadataListResponse build() {
-            checkNotNull(items_, "Items cannot be null.");
-
-            return new ResourceMetadataListResponse() {
-                @Override
-                public List<ResourceMetadataResponse> getItems() {
-                    return items_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
+    public ResourceMetadataListResponse {
+        checkNotNull(items, "Items cannot be null.");
     }
 
 }

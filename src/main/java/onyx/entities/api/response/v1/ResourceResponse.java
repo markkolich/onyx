@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,114 +26,20 @@
 
 package onyx.entities.api.response.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import onyx.entities.api.response.OnyxApiResponseEntity;
-import onyx.entities.authentication.Session;
-import onyx.entities.storage.aws.dynamodb.Resource;
-
-import javax.annotation.Nullable;
+import onyx.entities.api.response.ApiResponse;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-public interface ResourceResponse extends OnyxApiResponseEntity {
+public record ResourceResponse(
+        String path,
+        String parent,
+        String name,
+        MetadataResponse metadata) implements ApiResponse {
 
-    @JsonProperty("path")
-    String getPath();
-
-    @JsonProperty("parent")
-    String getParent();
-
-    @JsonProperty("name")
-    String getName();
-
-    @JsonProperty("metadata")
-    MetadataResponse getMetadata();
-
-    final class Builder extends AbstractOnyxApiResponseEntityBuilder {
-
-        private String path_;
-        private String parent_;
-        private String name_;
-
-        private MetadataResponse metadata_;
-
-        public Builder(
-                final ObjectMapper objectMapper) {
-            super(objectMapper);
-        }
-
-        public Builder setPath(
-                final String path) {
-            path_ = path;
-            return this;
-        }
-
-        public Builder setParent(
-                final String parent) {
-            parent_ = parent;
-            return this;
-        }
-
-        public Builder setName(
-                final String name) {
-            name_ = name;
-            return this;
-        }
-
-        public Builder setMetadata(
-                final MetadataResponse metadata) {
-            metadata_ = metadata;
-            return this;
-        }
-
-        public ResourceResponse build() {
-            checkNotNull(path_, "Path cannot be null.");
-            checkNotNull(parent_, "Parent cannot be null.");
-            checkNotNull(name_, "Name cannot be null.");
-
-            return new ResourceResponse() {
-                @Override
-                public String getPath() {
-                    return path_;
-                }
-
-                @Override
-                public String getParent() {
-                    return parent_;
-                }
-
-                @Override
-                public String getName() {
-                    return name_;
-                }
-
-                @Override
-                public MetadataResponse getMetadata() {
-                    return metadata_;
-                }
-
-                @Override
-                public ObjectMapper getMapper() {
-                    return objectMapper_;
-                }
-            };
-        }
-
-        public static ResourceResponse.Builder fromResource(
-                final ObjectMapper objectMapper,
-                final Resource resource,
-                @Nullable final Session session) {
-            checkNotNull(objectMapper, "Object mapper cannot be null.");
-            checkNotNull(resource, "Resource cannot be null.");
-
-            return new ResourceResponse.Builder(objectMapper)
-                    .setPath(resource.getPath())
-                    .setParent(resource.getParent())
-                    .setName(resource.getHtmlName())
-                    .setMetadata(MetadataResponse.Builder.fromResource(objectMapper, resource, session).build());
-        }
-
+    public ResourceResponse {
+        checkNotNull(path, "Path cannot be null.");
+        checkNotNull(parent, "Parent cannot be null.");
+        checkNotNull(name, "Name cannot be null.");
     }
 
 }

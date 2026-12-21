@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,132 +26,30 @@
 
 package onyx.entities.api.request.v1.webauthn;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import onyx.entities.api.request.OnyxApiRequestEntity;
-
 import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-@JsonDeserialize(builder = WebAuthnRegistrationRequest.Builder.class)
-public interface WebAuthnRegistrationRequest extends OnyxApiRequestEntity {
+/**
+ * A passkey registration begun and not yet finished: signed into the {@code requestId} that
+ * {@code /api/v1/webauthn/register/begin} returns, and read back from it by
+ * {@code /api/v1/webauthn/register/finish} until it expires.
+ */
+public record WebAuthnRegistrationRequest(
+        String id,
+        String username,
+        String challenge,
+        String userHandle,
+        String creationOptionsJson,
+        Instant expiry) {
 
-    @JsonProperty("id")
-    String getId();
-
-    @JsonProperty("username")
-    String getUsername();
-
-    @JsonProperty("challenge")
-    String getChallenge();
-
-    @JsonProperty("userHandle")
-    String getUserHandle();
-
-    @JsonProperty("creationOptionsJson")
-    String getCreationOptionsJson();
-
-    @JsonProperty("expiry")
-    Instant getExpiry();
-
-    final class Builder {
-
-        private String id_;
-
-        private String username_;
-
-        private String challenge_;
-
-        private String userHandle_;
-
-        private String creationOptionsJson_;
-
-        private Instant expiry_;
-
-        @JsonProperty("id")
-        public Builder setId(
-                final String id) {
-            id_ = id;
-            return this;
-        }
-
-        @JsonProperty("username")
-        public Builder setUsername(
-                final String username) {
-            username_ = username;
-            return this;
-        }
-
-        @JsonProperty("challenge")
-        public Builder setChallenge(
-                final String challenge) {
-            challenge_ = challenge;
-            return this;
-        }
-
-        @JsonProperty("userHandle")
-        public Builder setUserHandle(
-                final String userHandle) {
-            userHandle_ = userHandle;
-            return this;
-        }
-
-        @JsonProperty("creationOptionsJson")
-        public Builder setCreationOptionsJson(
-                final String creationOptionsJson) {
-            creationOptionsJson_ = creationOptionsJson;
-            return this;
-        }
-
-        @JsonProperty("expiry")
-        public Builder setExpiry(
-                final Instant expiry) {
-            expiry_ = expiry;
-            return this;
-        }
-
-        public WebAuthnRegistrationRequest build() {
-            checkNotNull(id_, "WebAuthn registration request ID cannot be null.");
-            checkNotNull(username_, "WebAuthn registration request username cannot be null.");
-            checkNotNull(challenge_, "WebAuthn registration request challenge cannot be null.");
-            checkNotNull(userHandle_, "WebAuthn registration request user handle cannot be null.");
-            checkNotNull(creationOptionsJson_, "WebAuthn registration request creation options cannot be null.");
-            checkNotNull(expiry_, "WebAuthn registration request expiry cannot be null.");
-
-            return new WebAuthnRegistrationRequest() {
-                @Override
-                public String getId() {
-                    return id_;
-                }
-
-                @Override
-                public String getUsername() {
-                    return username_;
-                }
-
-                @Override
-                public String getChallenge() {
-                    return challenge_;
-                }
-
-                @Override
-                public String getUserHandle() {
-                    return userHandle_;
-                }
-
-                @Override
-                public String getCreationOptionsJson() {
-                    return creationOptionsJson_;
-                }
-
-                @Override
-                public Instant getExpiry() {
-                    return expiry_;
-                }
-            };
-        }
-
+    public WebAuthnRegistrationRequest {
+        checkNotNull(id, "WebAuthn registration request ID cannot be null.");
+        checkNotNull(username, "WebAuthn registration request username cannot be null.");
+        checkNotNull(challenge, "WebAuthn registration request challenge cannot be null.");
+        checkNotNull(userHandle, "WebAuthn registration request user handle cannot be null.");
+        checkNotNull(creationOptionsJson, "WebAuthn registration request creation options cannot be null.");
+        checkNotNull(expiry, "WebAuthn registration request expiry cannot be null.");
     }
 
 }

@@ -26,7 +26,7 @@ mvn clean package
 
 ### Key Technologies
 - **Java 25** with Jetty 12.1.15 web server
-- **Curacao 8.1.0** - lightweight web framework; `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
+- **Curacao 9.0.0** - lightweight web framework (the version comes from `kolich-parent`); `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
 - **AWS SDK v2** - S3, DynamoDB, SNS
 - **Apache Solr 10.1.0** - embedded search
 - **FreeMarker** - HTML templating. Start every `FreeMarkerContent` from `onyx.components.freemarker.OnyxFreeMarkerContent` (not curacao's `new FreeMarkerContent.Builder(...)`): `newHtmlBuilder(...)` and `newXmlBuilder(...)` add `HtmlMinifier` + `HtmlCompressor`; `newBuilder(template, mediaType[, status])` adds no transformers (e.g. robots.txt). The current session goes in the `session` template attribute (`FreeMarkerContentRenderer.SESSION_ATTR`)
@@ -61,6 +61,46 @@ src/main/resources/
 - **Resource entity**: Central model with `path` (hash key) and `parent` (range key) in DynamoDB
 - **Visibility model**: Resources are PUBLIC or PRIVATE; private requires authentication
 - **Async thread pools**: Separate pools for resources, cache, and assets
+- **API records**: the API's requests (`onyx.entities.api.request.v1`) and responses (`onyx.entities.api.response.v1`)
+  are records. A component's name is its JSON field name, with no `@JsonProperty`, so renaming a component renames
+  the field on the wire (`ApiWireFormatTest` pins them). Checks go in the compact constructor, which runs however the
+  record is built, Jackson included. Code builds one with `new X(...)`. A static factory (`of(...)`) or nested
+  `Builder` is added only where it does work the constructor doesn't: normalising, defaulting, taking fewer
+  arguments, or naming many same-typed components a positional call could swap. None of the API's records needs
+  one now; Checkstyle's 8-parameter limit doesn't apply to a record's canonical constructor, so the 9-component
+  `MetadataResponse` is built with `new` too. A record never knows or imports the type it is built from: the call
+  site does the mapping, and a mapping more than one controller needs is a static helper in a `*Utils` class
+  (`ResourceResponseUtils.toResourceResponse(resource, session)`, which also decides what of a resource its caller
+  may see). A call site builds the record into a `final` local named for what happened (`created`, `error`) before
+  putting it in a `ResponseEntity`, never inside `.body(...)`. A record has no `getX()` method, which Jackson
+  would write as a property. The two records in
+  `request.v1.webauthn` are not request bodies: they're passkey challenges, signed as JSON into the `requestId` that
+  begin returns and read back by finish, so a change to their JSON breaks a challenge begun before a deploy
+- **API requests**: a controller argument annotated `@RequestBody` of a request record is bound by its
+  `onyx.mappers.request.api.<Record>Mapper`, a `@Mapper` extending `AbstractApiRequestBodyMapper` that passes only the
+  record's class and the `ObjectMapper`. Malformed JSON, a body the compact constructor refuses, or the literal
+  `null` is an `ApiBadRequestException` (400) whose message gives the reason (the constructor's message, the
+  field with the wrong type, or the parser's message), never a Java class name. Each such route also lists
+  `filters = JsonContentTypeFilter.class` (`onyx.filters`) on its `@Route`, which refuses a request whose
+  Content-Type isn't `application/json` (any charset) with a 415 before the body is read: a form on another site
+  can't send that type, so the route can't be forged cross-site with the user's cookie. It goes on the route, not
+  on `AbstractOnyxApiController`, since most API routes take no body and the passkey finish routes take form
+  fields. `JsonContentTypeFilterTest` fails if a route that takes a request record leaves it out
+- **API responses**: each response record is plain data, implementing only the marker
+  `onyx.entities.api.response.ApiResponse`, and knows nothing of HTTP or of Jackson's
+  `ObjectMapper`. A controller returns one as is for a 200, which `OnyxApiResponseMapper` writes; for another status
+  or headers it returns a Curacao `ResponseEntity`, which `ResponseEntityMapper` writes, e.g.
+  `ResponseEntity.status(SC_CREATED).header(LOCATION, url).body(response)`, as `File.uploadFile` does. A route whose
+  status is part of its contract (the 201s) is declared `ResponseEntity<T>`, so returning the data unwrapped doesn't
+  compile. Curacao neither renders nor completes a `null` result: only a route that completes the response itself
+  may return `null` (a `void` route, or a path like `Session.doLogin`'s, which redirects and completes the context);
+  any other `null` hangs the request until the async timeout. Both mappers extend curacao-jackson's
+  `AbstractJacksonReturnTypeMapper`, given the one `ObjectMapper` from `OnyxJacksonObjectMapper`, and need nothing
+  but that constructor
+- **API errors**: `OnyxApiExceptionResponseMapper` extends curacao-jackson's `AbstractJacksonExceptionMapper`, which
+  sends an `OnyxApiException` (a `CuracaoException.WithStatus`) with the exception's own status and headers. The
+  mapper gives only the body, an `ApiErrorResponse`, from `toError(...)`. If that throws or returns `null`, Curacao
+  logs an ERROR and sends the exception's status and headers without a body
 
 ## Configuration
 

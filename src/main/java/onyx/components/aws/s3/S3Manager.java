@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -219,8 +219,8 @@ public final class S3Manager extends AbstractS3Manager implements AssetManager {
         final ImmutableList.Builder<CompletedPart> completedPartsBuilder = ImmutableList.builder();
         for (final CompleteMultipartUploadRequest.Part p : parts) {
             final CompletedPart completedPart = CompletedPart.builder()
-                    .partNumber(p.getPartNumber())
-                    .eTag(p.getETag())
+                    .partNumber(p.partNumber())
+                    .eTag(p.eTag())
                     .build();
             completedPartsBuilder.add(completedPart);
         }

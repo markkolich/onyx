@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,85 +26,23 @@
 
 package onyx.entities.api.request.v1;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import onyx.entities.api.request.OnyxApiRequestEntity;
 import onyx.entities.storage.aws.dynamodb.Resource;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-@JsonDeserialize(builder = UploadFileRequest.Builder.class)
-public interface UploadFileRequest extends OnyxApiRequestEntity {
+/**
+ * Body of {@code POST /api/v1/file/{username}/{path}} and {@code POST /api/v1/file-multipart/{username}/{path}}.
+ */
+public record UploadFileRequest(
+        long size,
+        String description,
+        Resource.Visibility visibility) {
 
-    @JsonProperty("size")
-    long getSize();
-
-    @JsonProperty("description")
-    String getDescription();
-
-    @JsonProperty("visibility")
-    Resource.Visibility getVisibility();
-
-    @JsonIgnore
-    default Builder toBuilder() {
-        return new Builder()
-                .setSize(getSize())
-                .setDescription(getDescription())
-                .setVisibility(getVisibility());
-    }
-
-    final class Builder {
-
-        private long size_;
-        private String description_;
-        private Resource.Visibility visibility_;
-
-        @JsonProperty("size")
-        public Builder setSize(
-                final long size) {
-            size_ = size;
-            return this;
-        }
-
-        @JsonProperty("description")
-        public Builder setDescription(
-                final String description) {
-            description_ = description;
-            return this;
-        }
-
-        @JsonProperty("visibility")
-        public Builder setVisibility(
-                final Resource.Visibility visibility) {
-            visibility_ = visibility;
-            return this;
-        }
-
-        public UploadFileRequest build() {
-            checkState(size_ >= 0L, "Size must be >= 0.");
-            checkNotNull(description_, "Description cannot be null.");
-            checkNotNull(visibility_, "Visibility cannot be null.");
-
-            return new UploadFileRequest() {
-                @Override
-                public long getSize() {
-                    return size_;
-                }
-
-                @Override
-                public String getDescription() {
-                    return description_;
-                }
-
-                @Override
-                public Resource.Visibility getVisibility() {
-                    return visibility_;
-                }
-            };
-        }
-
+    public UploadFileRequest {
+        checkState(size >= 0L, "Size must be >= 0.");
+        checkNotNull(description, "Description cannot be null.");
+        checkNotNull(visibility, "Visibility cannot be null.");
     }
 
 }

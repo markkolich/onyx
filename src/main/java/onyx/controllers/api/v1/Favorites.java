@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,7 +26,6 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import curacao.annotations.Controller;
@@ -34,7 +33,6 @@ import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.api.AbstractOnyxApiController;
 import onyx.entities.api.response.v1.FavoritesResponse;
@@ -48,6 +46,7 @@ import java.util.List;
 import java.util.Set;
 
 import static curacao.annotations.Route.Method.GET;
+import static onyx.controllers.api.v1.ResourceResponseUtils.toResourceResponse;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.userIsNotOwner;
 
@@ -61,16 +60,12 @@ public final class Favorites extends AbstractOnyxApiController {
 
     private final ResourceManager resourceManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public Favorites(
             final OnyxConfig onyxConfig,
-            final ResourceManager resourceManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final ResourceManager resourceManager) {
         super(onyxConfig);
         resourceManager_ = resourceManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/favorites/(?<username>[a-zA-Z0-9]+)$",
@@ -111,12 +106,10 @@ public final class Favorites extends AbstractOnyxApiController {
         final Set<Resource.Type> types = ImmutableSet.of(Resource.Type.FILE);
         final List<Resource> favorites = resourceManager_.listFavorites(directory, types);
         final List<ResourceResponse> children = favorites.stream()
-                .map(c -> ResourceResponse.Builder.fromResource(objectMapper_, c, session).build())
+                .map(c -> toResourceResponse(c, session))
                 .collect(ImmutableList.toImmutableList());
 
-        return FavoritesResponse.Builder.fromResource(objectMapper_, directory)
-                .setChildren(children)
-                .build();
+        return new FavoritesResponse(directory.getPath(), children);
     }
 
 }

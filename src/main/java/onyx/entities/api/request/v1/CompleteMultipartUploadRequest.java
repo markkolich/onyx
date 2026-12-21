@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,90 +26,28 @@
 
 package onyx.entities.api.request.v1;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import onyx.entities.api.request.OnyxApiRequestEntity;
-
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-@JsonDeserialize(builder = CompleteMultipartUploadRequest.Builder.class)
-public interface CompleteMultipartUploadRequest extends OnyxApiRequestEntity {
+/**
+ * Body of {@code PUT /api/v1/file-multipart/{username}/{path}}: the uploaded parts, to complete the upload.
+ */
+public record CompleteMultipartUploadRequest(
+        List<Part> parts) {
 
-    @JsonProperty("parts")
-    List<Part> getParts();
-
-    @JsonDeserialize(builder = CompleteMultipartUploadRequest.Part.Builder.class)
-    interface Part {
-
-        @JsonProperty("partNumber")
-        int getPartNumber();
-
-        @JsonProperty("eTag")
-        String getETag();
-
-        final class Builder {
-
-            private int partNumber_;
-            private String eTag_;
-
-            @JsonProperty("partNumber")
-            public Builder setPartNumber(
-                    final int partNumber) {
-                partNumber_ = partNumber;
-                return this;
-            }
-
-            @JsonProperty("eTag")
-            public Builder setETag(
-                    final String eTag) {
-                eTag_ = eTag;
-                return this;
-            }
-
-            public Part build() {
-                checkNotNull(eTag_, "ETag cannot be null.");
-
-                return new Part() {
-                    @Override
-                    public int getPartNumber() {
-                        return partNumber_;
-                    }
-
-                    @Override
-                    public String getETag() {
-                        return eTag_;
-                    }
-                };
-            }
-
-        }
-
+    public CompleteMultipartUploadRequest {
+        checkNotNull(parts, "Parts cannot be null.");
+        checkState(!parts.isEmpty(), "Parts cannot be empty.");
     }
 
-    final class Builder {
+    public record Part(
+            int partNumber,
+            String eTag) {
 
-        private List<Part> parts_;
-
-        @JsonProperty("parts")
-        public Builder setParts(
-                final List<Part> parts) {
-            parts_ = parts;
-            return this;
-        }
-
-        public CompleteMultipartUploadRequest build() {
-            checkNotNull(parts_, "Parts cannot be null.");
-            checkState(!parts_.isEmpty(), "Parts cannot be empty.");
-
-            return new CompleteMultipartUploadRequest() {
-                @Override
-                public List<Part> getParts() {
-                    return parts_;
-                }
-            };
+        public Part {
+            checkNotNull(eTag, "ETag cannot be null.");
         }
 
     }

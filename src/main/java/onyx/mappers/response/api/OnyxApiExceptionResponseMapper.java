@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,11 +26,9 @@
 
 package onyx.mappers.response.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import curacao.annotations.Injectable;
 import curacao.annotations.Mapper;
-import curacao.core.servlet.AsyncContext;
-import curacao.core.servlet.HttpResponse;
+import curacao.jackson.mappers.AbstractJacksonExceptionMapper;
 import onyx.components.config.OnyxConfig;
 import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.entities.api.response.v1.ApiErrorResponse;
@@ -42,37 +40,28 @@ import javax.annotation.Nonnull;
 
 @Mapper
 public final class OnyxApiExceptionResponseMapper
-        extends AbstractOnyxApiExceptionResponseMapper<OnyxApiException> {
+        extends AbstractJacksonExceptionMapper<OnyxApiException> {
 
     private final OnyxConfig onyxConfig_;
-
-    private final ObjectMapper objectMapper_;
 
     @Injectable
     public OnyxApiExceptionResponseMapper(
             final OnyxConfig onyxConfig,
             final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+        super(onyxJacksonObjectMapper.getObjectMapper());
         onyxConfig_ = onyxConfig;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
+    @Nonnull
     @Override
-    public void render(
-            final AsyncContext context,
-            final HttpResponse response,
-            @Nonnull final OnyxApiException exception) throws Exception {
-        final int statusCode = exception.getEntity().getStatus();
+    protected ApiErrorResponse toError(
+            @Nonnull final OnyxApiException exception) {
+        final int statusCode = exception.getStatus();
         final String message = StringUtils.defaultIfBlank(exception.getMessage(), null);
         final String stackTrace = (onyxConfig_.isDevMode())
                 ? ExceptionUtils.getStackTrace(exception) : null;
 
-        final ApiErrorResponse errorResponse = new ApiErrorResponse.Builder(objectMapper_)
-                .setStatusCode(statusCode)
-                .setMessage(message)
-                .setStackTrace(stackTrace)
-                .build();
-
-        renderEntity(response, errorResponse);
+        return new ApiErrorResponse(statusCode, message, stackTrace);
     }
 
 }

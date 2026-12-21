@@ -89,7 +89,7 @@ function minifyJs() {
 }
 
 function addBanner() {
-    const year = new Date().getFullYear();
+    const year = 2027;
     const comment =
         '/*\n' +
         ' * (c) Copyright ' + year + ' Mark S. Kolich\n' +

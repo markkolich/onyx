@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Mark S. Kolich
+ * Copyright (c) 2027 Mark S. Kolich
  * https://mark.koli.ch
  *
  * Permission is hereby granted, free of charge, to any person
@@ -26,15 +26,14 @@
 
 package onyx.controllers.api.v1;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import curacao.annotations.Controller;
 import curacao.annotations.Injectable;
 import curacao.annotations.Route;
 import curacao.annotations.parameters.Path;
 import curacao.core.servlet.AsyncContext;
 import curacao.core.servlet.HttpResponse;
+import curacao.entities.ResponseEntity;
 import onyx.components.config.OnyxConfig;
-import onyx.components.jackson.OnyxJacksonObjectMapper;
 import onyx.components.shortlink.ShortLinkManager;
 import onyx.components.storage.ResourceManager;
 import onyx.controllers.api.AbstractOnyxApiController;
@@ -48,6 +47,7 @@ import java.net.URL;
 
 import static curacao.annotations.Route.Method.GET;
 import static curacao.annotations.Route.Method.POST;
+import static curacao.core.servlet.HttpStatus.SC_CREATED;
 import static onyx.util.PathUtils.normalizePath;
 import static onyx.util.UserUtils.userIsNotOwner;
 
@@ -61,23 +61,19 @@ public final class ShortLink extends AbstractOnyxApiController {
 
     private final ShortLinkManager shortLinkManager_;
 
-    private final ObjectMapper objectMapper_;
-
     @Injectable
     public ShortLink(
             final OnyxConfig onyxConfig,
             final ResourceManager resourceManager,
-            final ShortLinkManager shortLinkManager,
-            final OnyxJacksonObjectMapper onyxJacksonObjectMapper) {
+            final ShortLinkManager shortLinkManager) {
         super(onyxConfig);
         resourceManager_ = resourceManager;
         shortLinkManager_ = shortLinkManager;
-        objectMapper_ = onyxJacksonObjectMapper.getObjectMapper();
     }
 
     @Route(value = "^/api/v1/shortlink/(?<username>[a-zA-Z0-9]+)$",
             methods = POST)
-    public CreateShortLinkResponse createShortLinkHomeDirectory(
+    public ResponseEntity<CreateShortLinkResponse> createShortLinkHomeDirectory(
             @Path("username") final String username,
             final Session session) {
         return createShortLink(username, ResourceManager.ROOT_PATH, session);
@@ -85,7 +81,7 @@ public final class ShortLink extends AbstractOnyxApiController {
 
     @Route(value = "^/api/v1/shortlink/(?<username>[a-zA-Z0-9]+)/(?<path>[a-zA-Z0-9\\-._~%!$&'()*+,;=:@/]*)$",
             methods = POST)
-    public CreateShortLinkResponse createShortLink(
+    public ResponseEntity<CreateShortLinkResponse> createShortLink(
             @Path("username") final String username,
             @Path("path") final String path,
             final Session session) {
@@ -114,9 +110,9 @@ public final class ShortLink extends AbstractOnyxApiController {
                     + resource.getPath());
         }
 
-        return new CreateShortLinkResponse.Builder(objectMapper_)
-                .setShortLinkUrl(shortLinkUrl.toString())
-                .build();
+        final CreateShortLinkResponse created = new CreateShortLinkResponse(shortLinkUrl.toString());
+
+        return ResponseEntity.status(SC_CREATED).body(created);
     }
 
     @Route(value = "^/s/(?<code>[a-f0-9]{8})$",
