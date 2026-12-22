@@ -26,7 +26,7 @@ mvn clean package
 
 ### Key Technologies
 - **Java 25** with Jetty 12.1.15 web server
-- **Curacao 9.0.0** - lightweight web framework (the version comes from `kolich-parent`); `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
+- **Curacao 9.1.0** - lightweight web framework (the version comes from `kolich-parent`); `curacao-freemarker` provides the FreeMarker rendering stack (`FreeMarkerContent`, `Utf8TextEntity`, `AbstractFreeMarkerContentRenderer`, `AbstractFreeMarkerContentResponseMapper`) and `curacao.util.http.CookieBaker`
 - **AWS SDK v2** - S3, DynamoDB, SNS
 - **Apache Solr 10.1.0** - embedded search
 - **FreeMarker** - HTML templating. Start every `FreeMarkerContent` from `onyx.components.freemarker.OnyxFreeMarkerContent` (not curacao's `new FreeMarkerContent.Builder(...)`): `newHtmlBuilder(...)` and `newXmlBuilder(...)` add `HtmlMinifier` + `HtmlCompressor`; `newBuilder(template, mediaType[, status])` adds no transformers (e.g. robots.txt). The current session goes in the `session` template attribute (`FreeMarkerContentRenderer.SESSION_ATTR`)
@@ -101,6 +101,20 @@ src/main/resources/
   sends an `OnyxApiException` (a `CuracaoException.WithStatus`) with the exception's own status and headers. The
   mapper gives only the body, an `ApiErrorResponse`, from `toError(...)`. If that throws or returns `null`, Curacao
   logs an ERROR and sends the exception's status and headers without a body
+- **Error pages**: every HTML error page is the one template `templates/errors/error.ftl`, showing the status and its
+  reason phrase and a link to log in. A mapper builds it with `ErrorPageHelper.newErrorPage(status)`
+  (`onyx.mappers.response.exceptions.helpers`), which knows RFC 9110's reason phrase for the common 4xx and 5xx
+  statuses; any other status gets the page with the status alone. A missing reason goes in its map, not in a new
+  template. Each mapper in `onyx.mappers.response.exceptions` picks the status: 404 for a path no route matches
+  (`PathNotFoundException`, `/api/` paths included) or Onyx's `ResourceNotFoundException`, 403 for Onyx's
+  `ResourceForbiddenException`, 502 (`SdkExceptionResponseMapper`) for any AWS SDK error (`SdkException`, the SDK's
+  root: a service error or a call AWS never answered), 503 (`ServiceUnavailableExceptionResponseMapper`) when Curacao
+  can't take a request (shutting down, or its queue is full), and 500 for everything else:
+  `CuracaoExceptionResponseMapper` for any other `CuracaoException.WithStatus` Curacao raises itself (a 405, 501, or
+  its 400, 413 and 415, all sent as a 500 without their own headers), and `ThrowableResponseMapper` for any other
+  uncaught exception, a timeout included. A mapper for a more specific type always wins, so `OnyxApiException` stays
+  JSON and the 500 page only gets what nothing else takes. Since Onyx has a mapper for `Throwable`, none of Curacao's
+  built-in exception mappers runs
 
 ## Configuration
 

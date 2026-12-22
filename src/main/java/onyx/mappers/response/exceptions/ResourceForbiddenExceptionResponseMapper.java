@@ -33,12 +33,12 @@ import curacao.core.servlet.HttpResponse;
 import curacao.freemarker.entities.FreeMarkerContent;
 import curacao.freemarker.mappers.AbstractFreeMarkerContentResponseMapper;
 import onyx.components.freemarker.FreeMarkerContentRenderer;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
 import onyx.exceptions.resource.ResourceForbiddenException;
 
 import javax.annotation.Nonnull;
 
 import static curacao.core.servlet.HttpStatus.SC_FORBIDDEN;
+import static onyx.mappers.response.exceptions.helpers.ErrorPageHelper.newErrorPage;
 
 @Mapper
 public final class ResourceForbiddenExceptionResponseMapper
@@ -55,8 +55,7 @@ public final class ResourceForbiddenExceptionResponseMapper
             final AsyncContext context,
             final HttpResponse response,
             @Nonnull final ResourceForbiddenException entity) throws Exception {
-        final FreeMarkerContent content = OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/403.ftl", SC_FORBIDDEN)
-                .build();
+        final FreeMarkerContent content = newErrorPage(SC_FORBIDDEN);
 
         renderFreeMarkerContent(response, content);
     }

@@ -34,7 +34,6 @@ import curacao.freemarker.entities.FreeMarkerContent;
 import curacao.freemarker.mappers.AbstractFreeMarkerContentResponseMapper;
 import onyx.components.authentication.CookieManager;
 import onyx.components.freemarker.FreeMarkerContentRenderer;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
 import onyx.components.security.OnyxStringSigner;
 import onyx.exceptions.resource.ResourceNotFoundException;
 import org.apache.commons.lang3.StringUtils;
@@ -43,6 +42,7 @@ import javax.annotation.Nonnull;
 
 import static curacao.core.servlet.HttpStatus.SC_NOT_FOUND;
 import static onyx.components.authentication.CookieManager.RETURN_TO_COOKIE_NAME;
+import static onyx.mappers.response.exceptions.helpers.ErrorPageHelper.newErrorPage;
 
 @Mapper
 public final class ResourceNotFoundExceptionResponseMapper
@@ -66,8 +66,7 @@ public final class ResourceNotFoundExceptionResponseMapper
             final AsyncContext context,
             final HttpResponse response,
             @Nonnull final ResourceNotFoundException entity) throws Exception {
-        final FreeMarkerContent content = OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/404.ftl", SC_NOT_FOUND)
-                .build();
+        final FreeMarkerContent content = newErrorPage(SC_NOT_FOUND);
 
         final String returnTo = entity.getReturnTo();
         if (StringUtils.isNotBlank(returnTo)) {

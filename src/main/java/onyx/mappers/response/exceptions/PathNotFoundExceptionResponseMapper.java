@@ -34,11 +34,11 @@ import curacao.exceptions.routing.PathNotFoundException;
 import curacao.freemarker.entities.FreeMarkerContent;
 import curacao.freemarker.mappers.AbstractFreeMarkerContentResponseMapper;
 import onyx.components.freemarker.FreeMarkerContentRenderer;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
 
 import javax.annotation.Nonnull;
 
 import static curacao.core.servlet.HttpStatus.SC_NOT_FOUND;
+import static onyx.mappers.response.exceptions.helpers.ErrorPageHelper.newErrorPage;
 
 @Mapper
 public final class PathNotFoundExceptionResponseMapper
@@ -55,8 +55,7 @@ public final class PathNotFoundExceptionResponseMapper
             final AsyncContext context,
             final HttpResponse response,
             @Nonnull final PathNotFoundException entity) throws Exception {
-        final FreeMarkerContent content = OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/404.ftl", SC_NOT_FOUND)
-                .build();
+        final FreeMarkerContent content = newErrorPage(SC_NOT_FOUND);
 
         renderFreeMarkerContent(response, content);
     }

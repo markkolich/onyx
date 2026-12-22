@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <title>Onyx <#if devMode>(dev) </#if>- Not Found</title>
+    <title>Onyx <#if devMode>(dev) </#if>- <#if reason?has_content>${reason}<#else>${statusCode?c}</#if></title>
     <#include "../common/css.ftl">
 </head>
 
@@ -21,7 +21,7 @@
         <!-- Begin Page Content -->
         <div class="container-fluid text-center">
 
-          <h2>404 Not Found</h2>
+          <h2>${statusCode?c}<#if reason?has_content> ${reason}</#if></h2>
 
           <p>Do you need to <a href="${contextPath}/login">login</a>?</p>
 

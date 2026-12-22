@@ -33,19 +33,25 @@ import curacao.core.servlet.HttpResponse;
 import curacao.freemarker.entities.FreeMarkerContent;
 import curacao.freemarker.mappers.AbstractFreeMarkerContentResponseMapper;
 import onyx.components.freemarker.FreeMarkerContentRenderer;
-import onyx.components.freemarker.OnyxFreeMarkerContent;
-import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.awssdk.core.exception.SdkException;
 
 import javax.annotation.Nonnull;
 
 import static curacao.core.servlet.HttpStatus.SC_BAD_GATEWAY;
+import static onyx.mappers.response.exceptions.helpers.ErrorPageHelper.newErrorPage;
 
+/**
+ * Renders the 502 page for any AWS SDK error: {@link SdkException} is the root of the SDK's exceptions, so this
+ * takes both an error AWS answered with ({@code AwsServiceException}, e.g. an {@code S3Exception}) and a call AWS
+ * never answered ({@code SdkClientException}: a network failure, a timeout, a client already shut down). A
+ * {@code NoSuchKeyException} that Onyx catches itself never gets here.
+ */
 @Mapper
-public final class AwsServiceExceptionResponseMapper
-        extends AbstractFreeMarkerContentResponseMapper<AwsServiceException> {
+public final class SdkExceptionResponseMapper
+        extends AbstractFreeMarkerContentResponseMapper<SdkException> {
 
     @Injectable
-    public AwsServiceExceptionResponseMapper(
+    public SdkExceptionResponseMapper(
             @Nonnull final FreeMarkerContentRenderer fmcRenderer) {
         super(fmcRenderer);
     }
@@ -54,10 +60,8 @@ public final class AwsServiceExceptionResponseMapper
     public void render(
             final AsyncContext context,
             final HttpResponse response,
-            @Nonnull final AwsServiceException entity) throws Exception {
-        final FreeMarkerContent content =
-                OnyxFreeMarkerContent.newHtmlBuilder("templates/errors/502.ftl", SC_BAD_GATEWAY)
-                .build();
+            @Nonnull final SdkException entity) throws Exception {
+        final FreeMarkerContent content = newErrorPage(SC_BAD_GATEWAY);
 
         renderFreeMarkerContent(response, content);
     }
